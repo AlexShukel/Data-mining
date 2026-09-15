@@ -1,0 +1,37 @@
+[project]
+name = "dm"
+version = "0.1.0"
+description = "Data Mining course project (VU MIF 2026)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn",
+    "lightgbm",
+    "torch",
+    "matplotlib",
+    "seaborn",
+    "shap",
+    "kaggle",
+    "python-dotenv",
+    "jupyterlab",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+dm-download = "dm.data:main"
+dm-train = "dm.train:main"
+dm-predict = "dm.predict:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dm"]
+
+[tool.ruff]
+line-length = 100
