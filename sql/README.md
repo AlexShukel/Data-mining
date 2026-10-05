@@ -21,7 +21,7 @@ Nothing under `data/` is committed (gitignored).
 - Carrier and dealer identities are replaced by `STANDARD_HASH(id || &salt, 'SHA256')`. Choose `salt` once, keep it out of git.
 - No company names, contact persons, e-mails, free-text comments, VINs, licence plates.
 - Locations reduced to country code + first two zip digits + rounded lat/lon (if available).
-- Dealer requests only (`ORD_TYPE = 'DLR'`), 2020-01-01 onward.
+- Dealer requests only (`TRQ_TYPE = 'DLR'`, see `out/notes.md`), 2020-01-01 onward.
 - Raw CSVs stay on the work machine and in `data/raw/`; the report carries aggregates only.
 
 ## Running (SQLcl)

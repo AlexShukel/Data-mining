@@ -44,7 +44,7 @@ def main():
         sys.exit("set ORACLE_USER / ORACLE_PASSWORD / ORACLE_CONNECT_STRING")
     conn = oracledb.connect(user=user, password=pwd, dsn=dsn)
     cur = conn.cursor()
-    parts = ["# ALCS DEV schema discovery\n", f"dsn: `{dsn.split('@')[-1]}` user: `{user}`"]
+    parts = ["# ALCS DEV schema discovery\n", f"service: `{dsn.split('/')[-1]}`"]
 
     cur.execute("SELECT owner, table_name FROM all_tables WHERE table_name = 'ALS_REQUESTS'")
     owners = cur.fetchall()
