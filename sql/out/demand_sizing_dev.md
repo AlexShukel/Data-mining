@@ -183,7 +183,7 @@ Vehicles per ISO week 2025 (rows = rank above, columns = ISO week):
 - **Very concentrated.** Since 2020, 3 load locations carry a quarter of all pickups and 87 locations carry 98%.
   In 2025 the top 10 locations carry 94%. Of the 361 load locations, 274 had fewer than 100 vehicles in almost
   seven years, so a per-location model only makes sense for a few dozen sites at most.
-- **Only the top 2 are continuous series.** Ranks 1-2 load in 50 of 52 weeks (with a visible summer break
+- **Only the top 2 are continuous series.** Ranks 1-2 load in 49-50 of 52 weeks (with a visible summer break
   around weeks 30-31 and at the turn of the year). Ranks 3-10 have 17-38 zero weeks: bursty campaigns with weeks of
   several hundred vehicles and long gaps. That is intermittent demand (Croston / TSB, or forecasting campaign start
   and size), not a smooth daily series.
