@@ -15,6 +15,7 @@ Nothing under `data/` is committed (gitignored).
 | `05_transportations.sql` | `transportations.csv` | Realised load/unload dates per vehicle. |
 | `06_reference.sql` | `car_models.csv`, `route_countries.csv`, `fuel_prices.csv`, `toll_prices.csv` | Dimension tables. |
 | `07_lane_history.sql` | `lane_month.csv` | Monthly volume per lane (all transportations) as a capacity-balance feature. Aggregate only. |
+| `08_pickup_demand.sql` | `pickups_day.csv`, `deliveries_day.csv`, `orderbook_day.csv`, `locations.csv` | Demand forecasting: pickups per location per day, request order book by submit day, location dimension. Aggregates only, no prices or identities. |
 
 ## Governance rules baked into the queries
 

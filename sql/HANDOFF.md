@@ -46,6 +46,14 @@ This is the DEV database. Treat it as read-only: SELECT only, no DDL, no DML, no
 6. Commit the corrected SQL plus `sql/out/*.md` to this branch and push. Do not push to `main`.
    Never commit CSVs, sample rows, company names, VINs or credentials.
 
+## Round 2 (added 2026-10-05 evening)
+
+The pricing project was declined by the business. New candidate: forecast pickups per location per day/week.
+`08_pickup_demand.sql` is written on confirmed columns but not yet run. Validate 8a-8d with `ROWNUM <= 5`, then run 8e in
+full and save it to `sql/out/demand_sizing_dev.md` together with: total rows 8a-8c would produce, the number of
+load locations with >= 100 vehicles since 2020, and vehicles per ISO week for the top 10 load locations in 2025
+(a 10 x 52 table of counts is fine to commit). Commit and push to this branch.
+
 ## Done when
 
 - `sql/out/discovery.md`, `sql/out/notes.md`, `sql/out/volume_gate_dev.md` exist and are committed.
