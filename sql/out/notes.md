@@ -165,3 +165,29 @@ splits on `;` (ORA-00936 / ORA-00907). Columns that came back null for every DLR
   question becomes whether to widen scope to `STD` requests (with a different baseline than PPM).
 - Why 17 DLR PPM prices are non-integer.
 - Whether PPM rows on non-DLR requests are the same formula (other code paths write PPM, not checked).
+
+## Round 2: `08_pickup_demand.sql` (forecasting option)
+
+All five statements run on DEV with `ROWNUM <= 5` (8a 13,698 rows, 8b 25,570, 8c 107,066, 8d 5,289, 8e 112).
+Sizing is in `demand_sizing_dev.md`. Fixes made:
+
+- **8a / 8b / 8e date.** `VTRS_ACTUAL_LOAD_DATE` is null for 51,002 of 223,369 delivered VINs (coverage under 35%
+  before 2020, about 90% in 2022-2023, over 99% since 2024; by source, 70% of `ORD`-sourced VINs lack it).
+  The original queries silently dropped those rows. The day is now the actual date, or the plan date for `DLV`
+  VINs only (plan is within a day of actual on average). The new column `vehicles_plan_date` counts the fallback
+  rows so they can be filtered out. Not-yet-loaded statuses (`NEW`, `SCH`, `UNSCH`, ...) still have no day and
+  are excluded as before. Same for unload dates in 8b.
+- **8c `vehicles_cancelled` was wrong.** `TRQ_STATUS = 'CAN'` is `ALS_TRQ.cn_status_closed`: it covers both
+  fulfilled and expired requests (42,234 of 58,529 closed `CON` requests have a live order). It has been replaced
+  by `vehicles_ordered` = vehicles of requests with a non-cancelled order via `ORD_TRQ_ID`. That is ex-post
+  information: do not use it as a feature at the forecast origin.
+- 8e's header said "and per top city" but it only grouped by country. The header now says what it does; the
+  per-location view is in the sizing file.
+
+Observations:
+- 13 VIN/day/location groups have duplicate VTRS rows (26 rows): negligible double counting.
+- 8c mixes request types. `STD` requests mostly close unfilled (24,810 of 143,724 closed `STD` requests got a
+  live order), so the requested volume is far above what is realised. Use `request_type` and `vehicles_ordered`
+  when relating the order book to 8a.
+- 8d includes city names and population (public place attributes, as the query header says). The sizing file
+  identifies locations only by `loc_id` and country.
