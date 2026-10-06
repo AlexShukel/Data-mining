@@ -59,3 +59,30 @@ load locations with >= 100 vehicles since 2020, and vehicles per ISO week for th
 - `sql/out/discovery.md`, `sql/out/notes.md`, `sql/out/volume_gate_dev.md` exist and are committed.
 - Every file `01`..`07` runs on DEV with the five-row limit, or `notes.md` says exactly why not.
 - No `-- ?` markers remain except where the note explains the open question.
+
+## Round 3 (added 2026-10-06): produce the CSV extracts for the notebooks
+
+The project is now pickup demand forecasting (see `notebooks/00_dev_sizing.ipynb` for what the DEV sizing showed).
+`notebooks/01_eda_panel.ipynb` and `src/dm/panel.py` expect four CSV files in `data/raw/` (git-ignored):
+
+| query | file | header (lower-cased by the loader) |
+|---|---|---|
+| 8a | `pickups_day.csv` | day, loc_id, vehicles, vehicles_plan_date, truck_trips, distinct_destinations, distinct_dest_countries, domestic_vehicles, avg_load_delay_days |
+| 8b | `deliveries_day.csv` | day, loc_id, vehicles, vehicles_plan_date, truck_trips |
+| 8c | `orderbook_day.csv` | pickup_day, submit_day, loc_id, request_type, requests, vehicles_requested, vehicles_ordered |
+| 8d | `locations.csv` | loc_id, loc_country, loc_zip_region, loc_city, loc_osm_place_type, loc_population, lat, lon, loc_tz_name |
+
+Steps:
+1. Run 8a–8d from `sql/08_pickup_demand.sql` and write each result as CSV with a header row and ISO dates
+   (`YYYY-MM-DD`). With SQLcl: `SET SQLFORMAT csv`, `SPOOL data/raw/<file>`, run, `SPOOL OFF`; or a short
+   python-oracledb script using `csv.writer`. Prefer PROD if read access exists, else DEV; write which one into
+   `sql/out/extract_run.md` together with the row count of each file and the run date.
+2. Do **not** commit the CSVs. Put the four files (zipped) where the user can copy them to the analysis machine;
+   they are aggregates (counts per location per day) and contain no identities, so e-mail or AirDrop is fine.
+3. Smoke test: `python -c "import sys; sys.path.insert(0,'src'); from dm.panel import load_extracts, summarize_extracts; print(summarize_extracts(load_extracts('data/raw')))"`
+   (needs `pip install pandas pyarrow`). Paste the printed summary into `sql/out/extract_run.md`.
+4. While connected, answer the open question from the sizing: why do pickups drop from ~60k (2023) to ~18k (2024)
+   across all countries? Check `VTRS_STATUS` and `VTRS_SRC_ENTITY_TYPE` distributions per year, whether 2024
+   rows are missing actual load dates (the 8a fallback), and whether the same drop appears in `ALS_REQUESTS`
+   submissions. Write what you find into `sql/out/extract_run.md`. Counts only, no sample rows.
+5. Commit `sql/out/extract_run.md` and push to a new branch off main.
