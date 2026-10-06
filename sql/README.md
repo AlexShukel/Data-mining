@@ -16,6 +16,7 @@ Nothing under `data/` is committed (gitignored).
 | `06_reference.sql` | `car_models.csv`, `route_countries.csv`, `fuel_prices.csv`, `toll_prices.csv` | Dimension tables. |
 | `07_lane_history.sql` | `lane_month.csv` | Monthly volume per lane (all transportations) as a capacity-balance feature. Aggregate only. |
 | `08_pickup_demand.sql` | `pickups_day.csv`, `deliveries_day.csv`, `orderbook_day.csv`, `locations.csv` | Demand forecasting: pickups per location per day, request order book by submit day, location dimension. Aggregates only, no prices or identities. |
+| `extract_08.py` | the four 08 CSVs | Runs 8a-8d with python-oracledb (same env vars as `discover.py`) and writes the CSVs with ISO dates. |
 
 ## Governance rules baked into the queries
 
