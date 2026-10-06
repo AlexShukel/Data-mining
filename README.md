@@ -44,3 +44,17 @@ make train      # trains all models, writes models/ and report/figures
 make predict    # predictions for data/raw/test.csv -> submission.csv
 docker build -t dm . && docker run --rm -v $PWD/data:/app/data dm make predict
 ```
+
+## Notebooks
+
+| Notebook | Needs | What it does |
+|---|---|---|
+| `notebooks/00_dev_sizing.ipynb` | nothing beyond the repo | reads the DEV sizing tables in `sql/out/` and plots concentration, the 2025 weekly series of the top-10 locations, intermittency (ADI / CV²), yearly level per country, request types |
+| `notebooks/01_eda_panel.ipynb` | `data/raw/*.csv` from `sql/08_pickup_demand.sql` (see `sql/HANDOFF.md` round 3) | builds the location-week panel (`src/dm/panel.py`), seasonality, intermittency, truckload effect, order-book lead time and coverage 1–4 weeks ahead, backhaul correlation, time split; writes `data/processed/panel.parquet` |
+
+Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).
+
+```
+python3 -m venv .venv && .venv/bin/pip install pandas pyarrow matplotlib nbclient ipykernel jupyterlab
+.venv/bin/jupyter lab
+```
