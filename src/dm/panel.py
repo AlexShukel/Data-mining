@@ -46,17 +46,26 @@ def summarize_extracts(ext: dict[str, pd.DataFrame]) -> pd.DataFrame:
     return pd.DataFrame(rows).set_index("extract")
 
 
-def select_locations(pickups: pd.DataFrame, locations: pd.DataFrame, since="2020-01-01",
-                     min_vehicles=1000) -> pd.DataFrame:
-    """Map every loading location to a series id: its own id if it has >= min_vehicles since `since`,
-    otherwise the country aggregate 'XX:other'."""
-    tot = pickups[pickups["day"] >= since].groupby("loc_id")["vehicles"].sum()
+def select_locations(pickups: pd.DataFrame, locations: pd.DataFrame, since=None, months=12,
+                     min_vehicles=300) -> pd.DataFrame:
+    """Map every loading location to a series id: its own id if it picked up >= min_vehicles in the
+    last `months` months (or since `since` when given), otherwise the country aggregate 'XX:other'.
+    Recent activity is used on purpose: the location set turns over almost completely between 2023 and 2025,
+    so "since 2020" would select sites that no longer exist."""
+    last = pickups["day"].max()
+    since = pd.Timestamp(since) if since else last - pd.DateOffset(months=months)
+    recent = pickups[pickups["day"] >= since].groupby("loc_id")["vehicles"].sum()
+    total = pickups.groupby("loc_id")["vehicles"].sum()
+    span = pickups.groupby("loc_id")["day"].agg(first="min", last="max")
     loc = locations.set_index("loc_id")
-    m = pd.DataFrame({"vehicles_since": tot}).join(loc[["loc_country", "loc_city"]], how="left")
+    m = (pd.DataFrame({"vehicles_total": total}).join(recent.rename("vehicles_recent"), how="left")
+           .join(span).join(loc[["loc_country", "loc_city"]], how="left"))
+    m["vehicles_recent"] = m["vehicles_recent"].fillna(0).astype(int)
     m["loc_country"] = m["loc_country"].fillna("??")
-    m["series_id"] = np.where(m["vehicles_since"] >= min_vehicles, m.index.astype(str),
-                              m["loc_country"] + ":other")
-    m["kind"] = np.where(m["vehicles_since"] >= min_vehicles, "location", "country-other")
+    keep = m["vehicles_recent"] >= min_vehicles
+    m["series_id"] = np.where(keep, m.index.astype(str), m["loc_country"] + ":other")
+    m["kind"] = np.where(keep, "location", "country-other")
+    m.attrs["recent_since"] = since
     return m.rename_axis("loc_id").reset_index()
 
 
@@ -89,13 +98,20 @@ def build_weekly_panel(ext: dict[str, pd.DataFrame], series_map: pd.DataFrame,
     return panel
 
 
-def intermittency(panel: pd.DataFrame, since="2020-01-01") -> pd.DataFrame:
+def intermittency(panel: pd.DataFrame, since="2023-08-07", active_span=True) -> pd.DataFrame:
     """Syntetos-Boylan classification per series: ADI (mean weeks between non-zero weeks) and CV^2 of
-    non-zero sizes. Cut-offs 1.32 and 0.49. Hub-like = smooth or erratic (ADI < 1.32)."""
+    non-zero sizes. Cut-offs 1.32 and 0.49. Hub-like = smooth or erratic (ADI < 1.32).
+    `since` defaults to the first full week after the July 2023 structural break; with `active_span` the
+    series is further trimmed to its own first..last non-zero week so a site that opened late is not
+    penalised for the weeks before it existed."""
     x = panel[panel["week_start"] >= since]
     rows = []
     for sid, g in x.groupby("series_id"):
-        v = g.sort_values("week_start")["vehicles"].to_numpy()
+        g = g.sort_values("week_start")
+        if active_span and (g["vehicles"] > 0).any():
+            nzmask = g["vehicles"] > 0
+            g = g.loc[nzmask.idxmax(): nzmask[::-1].idxmax()]
+        v = g["vehicles"].to_numpy()
         nz = v[v > 0]
         n_weeks, n_nz = len(v), len(nz)
         adi = n_weeks / n_nz if n_nz else np.inf
@@ -133,17 +149,31 @@ def seasonal_profile(panel: pd.DataFrame, series_ids, years) -> pd.DataFrame:
     return x.pivot_table(index="iso_week", columns="series_id", values="rel", aggfunc="mean")
 
 
+def clean_orderbook(orderbook: pd.DataFrame, max_per_request=120, max_lead_days=180) -> pd.DataFrame:
+    """Drop what cannot be a real booking: negative quantities or lead times, lead times beyond
+    `max_lead_days`, and rows whose vehicles-per-request exceeds `max_per_request` (the 99th percentile is
+    about 120; a few exchange postings carry 10^4..10^5 vehicles and would dominate every sum)."""
+    ob = orderbook.copy()
+    ob["lead_days"] = (ob["pickup_day"] - ob["submit_day"]).dt.days
+    per_req = ob["vehicles_requested"] / ob["requests"].clip(lower=1)
+    keep = (ob["vehicles_requested"] > 0) & (ob["lead_days"] >= 0) & (ob["lead_days"] <= max_lead_days) & (per_req <= max_per_request)
+    ob.attrs["dropped_rows"] = int((~keep).sum())
+    ob.attrs["dropped_vehicles"] = int(ob.loc[~keep, "vehicles_requested"].sum())
+    return ob[keep]
+
+
 def orderbook_coverage(orderbook: pd.DataFrame, series_map: pd.DataFrame, panel: pd.DataFrame,
-                       horizons=(1, 2, 3, 4), since="2020-01-01") -> pd.DataFrame:
-    """For every (series, target week, horizon k): vehicles already requested for that week by the Monday
-    k weeks before it, next to what was actually picked up. coverage = known / actual."""
+                       horizons_days=(0, 1, 3, 7, 14, 28), since="2023-08-07") -> pd.DataFrame:
+    """For every (series, target week, horizon h in days): vehicles requested for that week whose request
+    was submitted at least h days before the week's Monday, next to what was actually picked up.
+    h = 0 means "known on the Monday morning of the target week". coverage = known / actual."""
     ob = orderbook.merge(series_map[["loc_id", "series_id"]], on="loc_id", how="left").dropna(subset=["series_id"])
     ob["week_start"] = ob["pickup_day"] - pd.to_timedelta(ob["pickup_day"].dt.weekday, unit="D")
     ob = ob[ob["week_start"] >= since]
     actual = panel[["series_id", "week_start", "vehicles", "kind"]]
     out = []
-    for k in horizons:
-        cutoff = ob["week_start"] - pd.Timedelta(weeks=k)
+    for k in horizons_days:
+        cutoff = ob["week_start"] - pd.Timedelta(days=k)
         known = (ob[ob["submit_day"] <= cutoff]
                  .groupby(["series_id", "week_start"], as_index=False)["vehicles_requested"].sum()
                  .rename(columns={"vehicles_requested": "known"}))
@@ -155,13 +185,18 @@ def orderbook_coverage(orderbook: pd.DataFrame, series_map: pd.DataFrame, panel:
     return pd.concat(out, ignore_index=True)
 
 
-def lead_time_distribution(orderbook: pd.DataFrame) -> pd.Series:
-    """Vehicles requested by lead time in days (pickup_day - submit_day), clipped at 60."""
-    lt = (orderbook["pickup_day"] - orderbook["submit_day"]).dt.days.clip(lower=0, upper=60)
+def lead_time_distribution(orderbook: pd.DataFrame, clip=30) -> pd.Series:
+    """Vehicles requested by lead time in days (pickup_day - submit_day), clipped at `clip`."""
+    lt = (orderbook["pickup_day"] - orderbook["submit_day"]).dt.days.clip(lower=0, upper=clip)
     return orderbook.groupby(lt)["vehicles_requested"].sum().rename("vehicles")
 
 
-def time_split(panel: pd.DataFrame) -> pd.Series:
-    y = panel["iso_year"]
-    return pd.Series(np.select([y <= 2019, y <= 2024, y == 2025], ["history", "train", "validation"], "test"),
-                     index=panel.index, name="split")
+BREAK = pd.Timestamp("2023-08-07")  # first Monday after the July 2023 level shift
+
+
+def time_split(panel: pd.DataFrame, train_from=BREAK) -> pd.Series:
+    """history (before train_from) / train (train_from .. 2024) / validation (2025) / test (2026).
+    Default train_from is the structural break; pass '2020-01-01' or '2015-01-01' for the long history."""
+    y, w = panel["iso_year"], panel["week_start"]
+    return pd.Series(np.select([w < pd.Timestamp(train_from), y <= 2024, y == 2025],
+                               ["history", "train", "validation"], "test"), index=panel.index, name="split")
