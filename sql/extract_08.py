@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run 8a-8d from sql/08_pickup_demand.sql and write the CSVs the notebooks expect into data/raw/.
+"""Run 8a-8d from sql/08_pickup_demand.sql and 07_lane_history.sql; write the five CSVs into data/raw/.
 
 Read-only. Connection via env vars (never commit them):
     ORACLE_USER, ORACLE_PASSWORD, ORACLE_CONNECT_STRING  (host:port/service)
@@ -17,7 +17,9 @@ from pathlib import Path
 import oracledb
 
 SQL = Path(__file__).parent / "08_pickup_demand.sql"
-FILES = {"8a": "pickups_day.csv", "8b": "deliveries_day.csv", "8c": "orderbook_day.csv", "8d": "locations.csv"}
+LANE_SQL = Path(__file__).parent / "07_lane_history.sql"
+FILES = {"8a": "pickups_day.csv", "8b": "deliveries_day.csv", "8c": "orderbook_day.csv", "8d": "locations.csv",
+         "07": "lane_month.csv"}
 
 
 def queries() -> dict[str, str]:
@@ -34,7 +36,14 @@ def queries() -> dict[str, str]:
             if line.rstrip().endswith(";"):
                 out[key] = "\n".join(lines).rstrip().rstrip(";")
                 key = None
+    out["07"] = single_statement(LANE_SQL)
     return out
+
+
+def single_statement(path: Path) -> str:
+    """A file holding one statement: drop comment lines and the trailing ';'."""
+    lines = [l.split("--")[0].rstrip() for l in path.read_text().splitlines() if not l.lstrip().startswith("--")]
+    return "\n".join(l for l in lines if l.strip()).rstrip().rstrip(";")
 
 
 def cell(v):

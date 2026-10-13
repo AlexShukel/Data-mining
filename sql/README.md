@@ -13,7 +13,7 @@ Oracle SQL, read-only. Five extract queries in two files produce the CSVs the no
 | `08_pickup_demand.sql` 8d | `locations.csv` | Location dimension: country, zip region, city, place type, population, rounded coordinates. |
 | `08_pickup_demand.sql` 8e | console | Sizing check: vehicles per load country per year (not an extract). |
 | `07_lane_history.sql` | `lane_month.csv` | Monthly vehicles per directed country-to-country lane, all order types. |
-| `extract_08.py` | the four 08 CSVs | Runs 8a-8d with python-oracledb and writes the CSVs with ISO dates. |
+| `extract_08.py` | the four 08 CSVs + `lane_month.csv` | Runs 8a-8d and 07 with python-oracledb and writes the five CSVs with ISO dates. |
 | `discover.py` | `out/discovery.md` | Dumps columns and foreign keys of the tables used, for validating column names. |
 | `HANDOFF.md` | | Instructions for the VPN-side agent that ran the queries on DEV (rounds 1-3). |
 | `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
@@ -34,4 +34,4 @@ pip install oracledb          # thin mode, no Oracle client
 python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 
-`07_lane_history.sql` is run by hand (SQLcl `SET SQLFORMAT csv` + `SPOOL`, or SQL Developer export).
+Note: the DEV run of 2026-10-06 produced only the four 08 files; `lane_month.csv` (1,865 rows on DEV, validated 2026-10-05) is written on the next run, planned against PROD in task 2.
