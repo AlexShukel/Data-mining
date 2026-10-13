@@ -1,4 +1,33 @@
-# Extract run for the demand notebooks (round 3)
+# Extract runs for the demand notebooks
+
+## Run 2026-10-13 (round 4): fresh DEV cut, five files
+
+Run 2026-10-13 against ALCS **DEV** with `sql/extract_08.py`, which now also runs `07_lane_history.sql`.
+Copied into `data/raw/` on the analysis machine the same day (`raw.zip`). Not committed.
+
+| query | file | rows | from | to | change vs. 2026-10-06 |
+|---|---|---|---|---|---|
+| 8a | `pickups_day.csv` | 13,698 | 2015-01-05 | 2026-08-28 | identical (byte for byte) |
+| 8b | `deliveries_day.csv` | 25,570 | 2015-01-06 | 2026-08-28 | identical |
+| 8c | `orderbook_day.csv` | 107,209 | 2015-01-02 | 2026-10-26 | +127 rows: requests submitted up to 2026-10-13 |
+| 8d | `locations.csv` | 5,297 | | | +6 locations |
+| 07 | `lane_month.csv` | 1,865 | 2015-02 | 2026-08 | new file; 172,482 vehicles, matches the 2026-10-05 validation count |
+
+The transportation side (8a, 8b, 07) has not moved since the previous cut: the last actual load date on DEV is
+still 2026-08-28. Only the request side grew. `lane_month.csv` has 7 columns: month, from_country, to_country,
+vehicles, transportations, carriers, avg_trs_km.
+
+Loader smoke test (`load_extracts` + `summarize_extracts`):
+
+```
+              rows  columns        from          to  missing_cells  duplicate_rows
+pickups      13698        9  2015-01-05  2026-08-28           2926               0
+deliveries   25570        5  2015-01-06  2026-08-28              0               0
+orderbook   107209        7  2015-01-02  2026-10-26              0               0
+locations     5297        9        None        None           3853               0
+```
+
+## Run 2026-10-06 (round 3)
 
 Run 2026-10-06 against ALCS **DEV** (service `XEPDB1`, Oracle 18c XE, schema `ALCS`).
 No PROD credentials were available, so these are DEV numbers. DEV volumes are not PROD volumes.
