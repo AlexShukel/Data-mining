@@ -1,41 +1,37 @@
-# ALCS extract for the Data Mining project (dealer price vs. carrier bids)
+# ALCS extract for the Data Mining project (weekly pickup demand per loading location)
 
-Oracle SQL. Run in order; each numbered file produces one CSV in `data/raw/`.
-Nothing under `data/` is committed (gitignored).
+Oracle SQL, read-only. Five extract queries in two files produce the CSVs the notebooks read from
+`data/raw/` (gitignored). Row counts of the real DEV run are in `out/extract_run.md`.
 
-## Order
+## Files
 
 | File | Output | Purpose |
 |---|---|---|
-| `00_discovery.sql` | console | Dump columns + FKs of every table used below. Run first, fix the column names marked `-- ?` in the other files. |
-| `01_volume_gate.sql` | console | Phase 0 volume gate: dealer requests, bids, approved bids by year. Decides whether the project is worth doing. |
-| `02_requests.sql` | `requests.csv` | One row per dealer request (grain of the acceptance model). |
-| `03_request_models.sql` | `request_models.csv` | One row per request x car model with the formula's persisted estimate (grain of the price model). |
-| `04_offers.sql` | `offers.csv`, `offer_prices.csv`, `offer_model_prices.csv` | Every carrier offer, every bid round, per-model bids. Labels. |
-| `05_transportations.sql` | `transportations.csv` | Realised load/unload dates per vehicle. |
-| `06_reference.sql` | `car_models.csv`, `route_countries.csv`, `fuel_prices.csv`, `toll_prices.csv` | Dimension tables. |
-| `07_lane_history.sql` | `lane_month.csv` | Monthly volume per lane (all transportations) as a capacity-balance feature. Aggregate only. |
-| `08_pickup_demand.sql` | `pickups_day.csv`, `deliveries_day.csv`, `orderbook_day.csv`, `locations.csv` | Demand forecasting: pickups per location per day, request order book by submit day, location dimension. Aggregates only, no prices or identities. |
-| `extract_08.py` | the four 08 CSVs | Runs 8a-8d with python-oracledb (same env vars as `discover.py`) and writes the CSVs with ISO dates. |
+| `08_pickup_demand.sql` 8a | `pickups_day.csv` | Vehicles picked up per loading location per day, with truck trips, distinct destinations, domestic share. |
+| `08_pickup_demand.sql` 8b | `deliveries_day.csv` | Vehicles delivered per delivery location per day (backhaul side). |
+| `08_pickup_demand.sql` 8c | `orderbook_day.csv` | Requested vehicles per loading location x planned pickup day x submit day x request type (order book known at any forecast origin). |
+| `08_pickup_demand.sql` 8d | `locations.csv` | Location dimension: country, zip region, city, place type, population, rounded coordinates. |
+| `08_pickup_demand.sql` 8e | console | Sizing check: vehicles per load country per year (not an extract). |
+| `07_lane_history.sql` | `lane_month.csv` | Monthly vehicles per directed country-to-country lane, all order types. |
+| `extract_08.py` | the four 08 CSVs | Runs 8a-8d with python-oracledb and writes the CSVs with ISO dates. |
+| `discover.py` | `out/discovery.md` | Dumps columns and foreign keys of the tables used, for validating column names. |
+| `HANDOFF.md` | | Instructions for the VPN-side agent that ran the queries on DEV (rounds 1-3). |
+| `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
 
 ## Governance rules baked into the queries
 
-- Carrier and dealer identities are replaced by `STANDARD_HASH(id || &salt, 'SHA256')`. Choose `salt` once, keep it out of git.
-- No company names, contact persons, e-mails, free-text comments, VINs, licence plates.
-- Locations reduced to country code + first two zip digits + rounded lat/lon (if available).
-- Dealer requests only (`TRQ_TYPE = 'DLR'`, see `out/notes.md`), 2020-01-01 onward.
+- Aggregates only: counts per location per day, never individual vehicles, VINs, prices, addresses,
+  or customer and carrier identities.
+- Locations are public place attributes (country, zip region, city, OSM place type, population,
+  coordinates rounded to 0.01 degree).
 - Raw CSVs stay on the work machine and in `data/raw/`; the report carries aggregates only.
 
-## Running (SQLcl)
+## Running
 
 ```
-sql user/pass@alcs
-SET SQLFORMAT csv
-SET FEEDBACK OFF
-DEFINE salt = '<random string>'
-SPOOL ../data/raw/requests.csv
-@02_requests.sql
-SPOOL OFF
+export ORACLE_USER=... ORACLE_PASSWORD=... ORACLE_CONNECT_STRING=host:port/service
+pip install oracledb          # thin mode, no Oracle client
+python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 
-Or paste each query into SQL Developer and export as CSV.
+`07_lane_history.sql` is run by hand (SQLcl `SET SQLFORMAT csv` + `SPOOL`, or SQL Developer export).
