@@ -191,3 +191,6 @@ Observations:
   when relating the order book to 8a.
 - 8d includes city names and population (public place attributes, as the query header says). The sizing file
   identifies locations only by `loc_id` and country.
+
+- 2026-10-13: `vehicles_plan_date` renamed to `vehicles_plan_fallback` in 8a and 8b (it is a count of vehicles
+  dated by the planned date because the actual date is missing, not a date). The 2026-10-13 CSVs were re-headed locally.

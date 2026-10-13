@@ -6,11 +6,11 @@
 
 -- 8a. pickups_day.csv : realised pickups per load location per day, all request types
 --     Day = actual load date, else plan load date for delivered VINs (actual is missing for 51k of 223k DLV rows,
---     mostly before 2020; plan is within a day of actual on average). vehicles_plan_date counts the fallback rows.
+--     mostly before 2020; plan is within a day of actual on average). vehicles_plan_fallback counts the fallback rows.
 SELECT TRUNC(v.load_date)                    AS day,
        v.vtrs_load_loc_id                    AS loc_id,
        COUNT(*)                              AS vehicles,
-       SUM(CASE WHEN v.vtrs_actual_load_date IS NULL THEN 1 ELSE 0 END) AS vehicles_plan_date,
+       SUM(CASE WHEN v.vtrs_actual_load_date IS NULL THEN 1 ELSE 0 END) AS vehicles_plan_fallback,
        COUNT(DISTINCT v.vtrs_trs_id)         AS truck_trips,
        COUNT(DISTINCT v.vtrs_delivery_loc_id) AS distinct_destinations,
        COUNT(DISTINCT lt.loc_country)        AS distinct_dest_countries,
@@ -30,7 +30,7 @@ SELECT TRUNC(v.load_date)                    AS day,
 SELECT TRUNC(v.unload_date)                  AS day,
        v.vtrs_delivery_loc_id                AS loc_id,
        COUNT(*)                              AS vehicles,
-       SUM(CASE WHEN v.vtrs_actual_unload_date IS NULL THEN 1 ELSE 0 END) AS vehicles_plan_date,
+       SUM(CASE WHEN v.vtrs_actual_unload_date IS NULL THEN 1 ELSE 0 END) AS vehicles_plan_fallback,
        COUNT(DISTINCT v.vtrs_trs_id)         AS truck_trips
   FROM (SELECT x.*,
                NVL(x.vtrs_actual_unload_date, CASE WHEN x.vtrs_status = 'DLV' THEN x.vtrs_plan_unload_date END) AS unload_date

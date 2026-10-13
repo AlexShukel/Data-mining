@@ -67,8 +67,8 @@ The project is now pickup demand forecasting (see `notebooks/00_dev_sizing.ipynb
 
 | query | file | header (lower-cased by the loader) |
 |---|---|---|
-| 8a | `pickups_day.csv` | day, loc_id, vehicles, vehicles_plan_date, truck_trips, distinct_destinations, distinct_dest_countries, domestic_vehicles, avg_load_delay_days |
-| 8b | `deliveries_day.csv` | day, loc_id, vehicles, vehicles_plan_date, truck_trips |
+| 8a | `pickups_day.csv` | day, loc_id, vehicles, vehicles_plan_fallback, truck_trips, distinct_destinations, distinct_dest_countries, domestic_vehicles, avg_load_delay_days |
+| 8b | `deliveries_day.csv` | day, loc_id, vehicles, vehicles_plan_fallback, truck_trips |
 | 8c | `orderbook_day.csv` | pickup_day, submit_day, loc_id, request_type, requests, vehicles_requested, vehicles_ordered |
 | 8d | `locations.csv` | loc_id, loc_country, loc_zip_region, loc_city, loc_osm_place_type, loc_population, lat, lon, loc_tz_name |
 
