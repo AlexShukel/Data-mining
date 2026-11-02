@@ -49,7 +49,7 @@ docker build -t dm . && docker run --rm -v $PWD/data:/app/data dm make predict
 
 | Notebook | Needs | What it does |
 |---|---|---|
-| `notebooks/00_initial_reading.ipynb` | `data/raw/*.csv` (see `sql/README.md`) | first reading of the five extracts: size, types, missing values, date fallback, concentration across locations, top-10 weekly series 2025, truckload effect, yearly level per country, request types and lead time, lanes. Source of the task-1 report numbers |
+| `notebooks/00_initial_reading.ipynb` | `data/raw/*.csv` (see `sql/README.md`) | first reading of the four extracts: size, types, missing values, date fallback, concentration across locations, top-10 weekly series 2025, truckload effect, yearly level per country, request types and lead time. Source of the task-1 report numbers |
 | `notebooks/01_eda_panel.ipynb` | `data/raw/*.csv` from `sql/08_pickup_demand.sql` (see `sql/README.md`) | builds the location-week panel (`src/dm/panel.py`), seasonality, intermittency, truckload effect, order-book lead time and coverage 1–4 weeks ahead, backhaul correlation, time split; writes `data/processed/panel.parquet` |
 
 Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).

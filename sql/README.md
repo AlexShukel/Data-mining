@@ -1,6 +1,6 @@
 # ALCS extract for the Data Mining project (weekly pickup demand per loading location)
 
-Oracle SQL, read-only. Five extract queries in two files produce the CSVs the notebooks read from
+Oracle SQL, read-only. Four extract queries in one file produce the CSVs the notebooks read from
 `data/raw/` (gitignored). Run log (date, database, row counts) in `out/extract_run.md`; the reading of the data is in
 `notebooks/00_initial_reading.ipynb`.
 
@@ -12,8 +12,7 @@ Oracle SQL, read-only. Five extract queries in two files produce the CSVs the no
 | `08_pickup_demand.sql` 8b | `deliveries_day.csv` | Vehicles delivered per delivery location per day (backhaul side). |
 | `08_pickup_demand.sql` 8c | `orderbook_day.csv` | Requested vehicles per loading location x planned pickup day x submit day x request type (order book known at any forecast origin). |
 | `08_pickup_demand.sql` 8d | `locations.csv` | Location dimension: country, zip region, city, place type, population, rounded coordinates. |
-| `07_lane_history.sql` | `lane_month.csv` | Monthly vehicles per directed country-to-country lane, all order types. |
-| `extract_08.py` | the four 08 CSVs + `lane_month.csv` | Runs 8a-8d and 07 with python-oracledb and writes the five CSVs with ISO dates. |
+| `extract_08.py` | the four CSVs | Runs 8a-8d with python-oracledb and writes the four CSVs with ISO dates. |
 | `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
 
 ## Governance rules baked into the queries
@@ -39,4 +38,4 @@ pip install oracledb python-dotenv   # thin mode, no Oracle client
 python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 
-Runs so far (all on DEV) are logged in `out/extract_run.md`; the latest, 2026-10-13, produced all five files. The final run against PROD is planned in task 2.
+Runs so far (all on DEV) are logged in `out/extract_run.md`; the latest is 2026-10-13. The final run against PROD is planned in task 2.
