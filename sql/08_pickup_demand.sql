@@ -60,8 +60,8 @@ SELECT TRUNC(r.trq_date_from)                AS pickup_day,
  ORDER BY 1, 2, 3;
 
 -- 8d. locations.csv : dimension for the loc_ids above (public place attributes only)
-SELECT l.loc_id, l.loc_country, l.loc_zip_region, l.loc_city, l.loc_osm_place_type,
-       l.loc_population, ROUND(l.loc_latitude, 2) AS lat, ROUND(l.loc_longitude, 2) AS lon, l.loc_tz_name
+SELECT l.loc_id, l.loc_country, l.loc_zip_region, l.loc_city,
+       ROUND(l.loc_latitude, 2) AS lat, ROUND(l.loc_longitude, 2) AS lon, l.loc_tz_name
   FROM als_locations l
  WHERE l.loc_id IN (SELECT vtrs_load_loc_id FROM als_vin_transportations
                     UNION SELECT vtrs_delivery_loc_id FROM als_vin_transportations

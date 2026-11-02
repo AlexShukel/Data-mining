@@ -11,7 +11,7 @@ Oracle SQL, read-only. Four extract queries in one file produce the CSVs the not
 | `08_pickup_demand.sql` 8a | `pickups_day.csv` | Vehicles picked up per loading location per day, with truck trips, distinct destinations, domestic share. |
 | `08_pickup_demand.sql` 8b | `deliveries_day.csv` | Vehicles delivered per delivery location per day (backhaul side). |
 | `08_pickup_demand.sql` 8c | `orderbook_day.csv` | Requested vehicles per loading location x planned pickup day x submit day x request type (order book known at any forecast origin). |
-| `08_pickup_demand.sql` 8d | `locations.csv` | Location dimension: country, zip region, city, place type, population, rounded coordinates. |
+| `08_pickup_demand.sql` 8d | `locations.csv` | Location dimension: country, zip region, city, rounded coordinates, time zone. |
 | `extract_08.py` | the four CSVs | Runs 8a-8d with python-oracledb and writes the four CSVs with ISO dates. |
 | `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
 
@@ -19,7 +19,7 @@ Oracle SQL, read-only. Four extract queries in one file produce the CSVs the not
 
 - Aggregates only: counts per location per day, never individual vehicles, VINs, prices, addresses,
   or customer and carrier identities.
-- Locations are public place attributes (country, zip region, city, OSM place type, population,
+- Locations are public place attributes (country, zip region, city,
   coordinates rounded to 0.01 degree).
 - Raw CSVs stay on the work machine and in `data/raw/`; the report carries aggregates only.
 
