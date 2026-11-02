@@ -16,6 +16,13 @@ from pathlib import Path
 
 import oracledb
 
+try:  # optional: read ORACLE_* from .env in the repo root
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).parents[1] / ".env")
+except ImportError:
+    pass
+
 SQL = Path(__file__).parent / "08_pickup_demand.sql"
 LANE_SQL = Path(__file__).parent / "07_lane_history.sql"
 FILES = {"8a": "pickups_day.csv", "8b": "deliveries_day.csv", "8c": "orderbook_day.csv", "8d": "locations.csv",

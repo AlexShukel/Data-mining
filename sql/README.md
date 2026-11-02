@@ -15,7 +15,6 @@ Oracle SQL, read-only. Five extract queries in two files produce the CSVs the no
 | `07_lane_history.sql` | `lane_month.csv` | Monthly vehicles per directed country-to-country lane, all order types. |
 | `extract_08.py` | the four 08 CSVs + `lane_month.csv` | Runs 8a-8d and 07 with python-oracledb and writes the five CSVs with ISO dates. |
 | `discover.py` | `out/discovery.md` | Dumps columns and foreign keys of the tables used, for validating column names. |
-| `HANDOFF.md` | | Instructions for the VPN-side agent that ran the queries on DEV (rounds 1-3). |
 | `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
 
 ## Governance rules baked into the queries
@@ -29,8 +28,8 @@ Oracle SQL, read-only. Five extract queries in two files produce the CSVs the no
 ## Running
 
 ```
-export ORACLE_USER=... ORACLE_PASSWORD=... ORACLE_CONNECT_STRING=host:port/service
-pip install oracledb          # thin mode, no Oracle client
+cp .env.example .env          # fill in ORACLE_* (or export them in the shell)
+pip install oracledb python-dotenv   # thin mode, no Oracle client
 python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 

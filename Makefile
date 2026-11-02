@@ -1,7 +1,7 @@
 .PHONY: data lab train predict test lint
 
 data:
-	uv run dm-download
+	uv run python sql/extract_08.py
 
 lab:
 	uv run jupyter lab

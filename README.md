@@ -3,25 +3,25 @@
 Solo project for the *Data Mining* course (Dr. Vytautas Paura). Follows CRISP-DM.
 
 - **Report:** https://github.com/AlexShukel/Data-mining-report
-- **Dataset:** _TBD — live Kaggle competition_
+- **Dataset:** aggregated ALCS vehicle-transport data (weekly pickups per loading location), extracted with `sql/`
 - **Goal / metric:** _TBD_
 
 ## Setup
 
 ```bash
 uv sync                      # or: pip install -e .
-cp .env.example .env         # Kaggle API credentials
-make data                    # download competition data into data/raw/
+cp .env.example .env         # ALCS Oracle credentials (office VPN needed)
+make data                    # run the SQL extracts into data/raw/ (sql/extract_08.py)
 make lab                     # JupyterLab
 ```
 
 ## Layout
 
 ```
-data/raw/        downloaded competition files (gitignored)
+data/raw/        CSV extracts from the ALCS database (gitignored)
 data/processed/  cleaned / feature-engineered parquet (gitignored)
 notebooks/       01_eda · 02_features · 03_models · 04_evaluation
-src/dm/          reusable code: data.py, features.py, train.py, predict.py
+src/dm/          reusable code: panel.py, viz.py, mdtables.py, train.py, predict.py
 scripts/         one-off shell helpers
 models/          trained artifacts (gitignored)
 report/          figures exported for the LaTeX report
@@ -50,7 +50,7 @@ docker build -t dm . && docker run --rm -v $PWD/data:/app/data dm make predict
 | Notebook | Needs | What it does |
 |---|---|---|
 | `notebooks/00_dev_sizing.ipynb` | nothing beyond the repo | reads the DEV sizing tables in `sql/out/` and plots concentration, the 2025 weekly series of the top-10 locations, intermittency (ADI / CV²), yearly level per country, request types |
-| `notebooks/01_eda_panel.ipynb` | `data/raw/*.csv` from `sql/08_pickup_demand.sql` (see `sql/HANDOFF.md` round 3) | builds the location-week panel (`src/dm/panel.py`), seasonality, intermittency, truckload effect, order-book lead time and coverage 1–4 weeks ahead, backhaul correlation, time split; writes `data/processed/panel.parquet` |
+| `notebooks/01_eda_panel.ipynb` | `data/raw/*.csv` from `sql/08_pickup_demand.sql` (see `sql/README.md`) | builds the location-week panel (`src/dm/panel.py`), seasonality, intermittency, truckload effect, order-book lead time and coverage 1–4 weeks ahead, backhaul correlation, time split; writes `data/processed/panel.parquet` |
 
 Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).
 

@@ -13,6 +13,13 @@ from pathlib import Path
 
 import oracledb
 
+try:  # optional: read ORACLE_* from .env in the repo root
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).parents[1] / ".env")
+except ImportError:
+    pass
+
 TABLES = [
     "ALS_ORDERS", "ALS_REQUESTS", "ALS_CARGOS", "ALS_CARGO_VEHICLES", "ALS_VEHICLES",
     "ALS_OFFERS", "ALS_OFFER_PRICES", "ALS_OFFER_PRICE_PER_MODEL", "ALS_PRICES_PER_MODEL",

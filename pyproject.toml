@@ -13,7 +13,7 @@ dependencies = [
     "matplotlib",
     "seaborn",
     "shap",
-    "kaggle",
+    "oracledb",
     "python-dotenv",
     "jupyterlab",
 ]
@@ -22,7 +22,6 @@ dependencies = [
 dev = ["pytest", "ruff"]
 
 [project.scripts]
-dm-download = "dm.data:main"
 dm-train = "dm.train:main"
 dm-predict = "dm.predict:main"
 

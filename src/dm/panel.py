@@ -23,7 +23,7 @@ def load_extracts(raw_dir: str | Path) -> dict[str, pd.DataFrame]:
     for key, name in RAW_FILES.items():
         path = raw_dir / name
         if not path.exists():
-            raise FileNotFoundError(f"{path} missing: run sql/08_pickup_demand.sql, see sql/HANDOFF.md round 3")
+            raise FileNotFoundError(f"{path} missing: run `make data` (sql/extract_08.py), see sql/README.md")
         df = pd.read_csv(path)
         df.columns = [c.strip().lower() for c in df.columns]
         for c in DATE_COLS[key]:
