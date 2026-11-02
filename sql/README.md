@@ -32,4 +32,4 @@ pip install oracledb python-dotenv   # thin mode, no Oracle client
 python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 
-Note: the DEV run of 2026-10-06 produced only the four 08 files; `lane_month.csv` (1,865 rows on DEV, validated 2026-10-05) is written on the next run, planned against PROD in task 2.
+Runs so far (all on DEV) are logged in `out/extract_run.md`; the latest, 2026-10-13, produced all five files. The final run against PROD is planned in task 2.

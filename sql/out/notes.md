@@ -15,7 +15,7 @@ Everything below comes from counts and from the PL/SQL source in the database (`
     `TRQ_SHOW_PRICE = 'Y'`, `TRQ_DEPENDS_ON_LF = 'N'`, price = formula total) and **deletes the draft order**.
     So a DLR request has no link back to a DLR order (`TRQ_ORD_ID` is null for all 159).
 - Volume on DEV: 159 DLR requests (first one May 2024, 156 in 2026), 7 with any offer, 4 cleared. See
-  `volume_gate_dev.md`. On DEV the gate fails for dealer requests by three to four orders of magnitude.
+  `../archive/pricing-path/volume_gate_dev.md`. On DEV the gate fails for dealer requests by three to four orders of magnitude.
   Standard spot requests (`TRQ_TYPE = 'STD'`) are the only population near the threshold.
 
 ## 2. Tables
