@@ -12,7 +12,7 @@ notebooks, the report or `extract_08.py`.
 
 | File | Purpose |
 |---|---|
-| `00_discovery.sql` | Dump columns + FKs of every table used by the extract (superseded by `../../discover.py`). |
+| `00_discovery.sql` | Dump columns + FKs of every table used by the extract (superseded by a Python dump, output in `../../out/discovery.md`). |
 | `01_volume_gate.sql` | Phase 0 volume gate: dealer requests, bids, approved bids by year. |
 | `02_requests.sql` | One row per dealer request (grain of the acceptance model). |
 | `03_request_models.sql` | One row per request x car model with the formula's persisted estimate. |

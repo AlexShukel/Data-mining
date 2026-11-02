@@ -14,7 +14,6 @@ Oracle SQL, read-only. Five extract queries in two files produce the CSVs the no
 | `08_pickup_demand.sql` 8e | console | Sizing check: vehicles per load country per year (not an extract). |
 | `07_lane_history.sql` | `lane_month.csv` | Monthly vehicles per directed country-to-country lane, all order types. |
 | `extract_08.py` | the four 08 CSVs + `lane_month.csv` | Runs 8a-8d and 07 with python-oracledb and writes the five CSVs with ISO dates. |
-| `discover.py` | `out/discovery.md` | Dumps columns and foreign keys of the tables used, for validating column names. |
 | `archive/pricing-path/` | | Queries of the closed dealer-pricing idea. Not used. |
 
 ## Governance rules baked into the queries
