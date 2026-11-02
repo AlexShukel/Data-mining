@@ -67,15 +67,3 @@ SELECT l.loc_id, l.loc_country, l.loc_zip_region, l.loc_city, l.loc_osm_place_ty
                     UNION SELECT vtrs_delivery_loc_id FROM als_vin_transportations
                     UNION SELECT crg_load_loc_id FROM als_cargos)
  ORDER BY l.loc_country, l.loc_city;
-
--- 8e. sizing (console): how concentrated is demand? vehicles per load country by year
-SELECT lf.loc_country, EXTRACT(YEAR FROM v.load_date) AS yr,
-       COUNT(*) AS vehicles, COUNT(DISTINCT v.vtrs_load_loc_id) AS load_locations,
-       COUNT(DISTINCT TRUNC(v.load_date)) AS active_days
-  FROM (SELECT x.*,
-               NVL(x.vtrs_actual_load_date, CASE WHEN x.vtrs_status = 'DLV' THEN x.vtrs_plan_load_date END) AS load_date
-          FROM als_vin_transportations x) v
-  JOIN als_locations lf ON lf.loc_id = v.vtrs_load_loc_id
- WHERE v.load_date >= DATE '2015-01-01' AND v.vtrs_status <> 'CAN'
- GROUP BY lf.loc_country, EXTRACT(YEAR FROM v.load_date)
- ORDER BY 3 DESC;

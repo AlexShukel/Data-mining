@@ -7,9 +7,8 @@ shocks) and replaced by pickup-demand forecasting, served by `../../07_lane_hist
 `../../08_pickup_demand.sql`.
 
 Kept for reference only. Columns were validated on DEV (see `../../out/discovery.md`,
-`volume_gate_dev.md`, `../../out/notes.md`); none of the queries is used by the
-notebooks, the report or `extract_08.py`. `volume_gate_dev.md` is still read by
-`notebooks/00_dev_sizing.ipynb` for its request-type table.
+`volume_gate_dev.md`, `notes.md`); none of these files is used by the notebooks, the report
+or `extract_08.py`.
 
 | File | Purpose |
 |---|---|

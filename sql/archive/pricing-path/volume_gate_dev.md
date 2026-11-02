@@ -1,6 +1,6 @@
 # Volume gate on DEV
 
-Run 2026-10-05 against the ALCS **DEV** database (`xepdb1`) with `sql/01_volume_gate.sql`.
+Run 2026-10-05 against the ALCS **DEV** database (`xepdb1`) with `01_volume_gate.sql`.
 
 **DEV volumes are not PROD volumes.** DEV holds requests up to the day of the run, so it looks like a recent copy of
 production, but how complete that copy is has not been confirmed. Re-run on PROD before deciding the gate.
