@@ -1,0 +1,5 @@
+group,feature,mean_mi,max_mi,n_shuffles
+campaign site,max_13,0.0062,0.0171,20
+country aggregate,max_13,0.0056,0.0126,20
+hub,max_13,0.0132,0.0438,20
+all,max_13,0.0037,0.009,20

@@ -1,0 +1,381 @@
+group,h,feature,median_spearman,series
+campaign site,1,veh_w0,0.3446,10
+campaign site,1,veh_w1,0.2643,10
+campaign site,1,veh_w2,0.1402,10
+campaign site,1,veh_w3,0.061,10
+campaign site,1,mean_4,0.2709,10
+campaign site,1,mean_13,0.1392,10
+campaign site,1,std_13,0.1073,10
+campaign site,1,max_13,0.1103,10
+campaign site,1,zero_share_13,-0.1036,10
+campaign site,1,weeks_since_pickup,-0.2209,10
+campaign site,1,same_week_last_year,-0.0248,10
+campaign site,1,deliv_w0,0.0359,10
+campaign site,1,deliv_mean_4,-0.0065,10
+campaign site,1,req_known,0.1838,10
+campaign site,1,req_w0,0.3137,10
+campaign site,1,woy_sin,0.0806,10
+campaign site,1,woy_cos,0.0882,10
+campaign site,1,holiday_days,0.0423,10
+campaign site,1,h,,0
+campaign site,2,veh_w0,0.2643,10
+campaign site,2,veh_w1,0.1402,10
+campaign site,2,veh_w2,0.061,10
+campaign site,2,veh_w3,0.011,10
+campaign site,2,mean_4,0.1478,10
+campaign site,2,mean_13,0.0543,10
+campaign site,2,std_13,0.0473,10
+campaign site,2,max_13,0.0492,10
+campaign site,2,zero_share_13,-0.068,10
+campaign site,2,weeks_since_pickup,-0.2049,10
+campaign site,2,same_week_last_year,-0.0248,10
+campaign site,2,deliv_w0,-0.0265,9
+campaign site,2,deliv_mean_4,-0.0536,9
+campaign site,2,req_known,-0.0209,3
+campaign site,2,req_w0,0.2182,10
+campaign site,2,woy_sin,0.0806,10
+campaign site,2,woy_cos,0.0882,10
+campaign site,2,holiday_days,0.0423,10
+campaign site,2,h,,0
+campaign site,3,veh_w0,0.1402,10
+campaign site,3,veh_w1,0.061,10
+campaign site,3,veh_w2,0.011,10
+campaign site,3,veh_w3,0.0015,10
+campaign site,3,mean_4,0.0585,10
+campaign site,3,mean_13,0.0387,10
+campaign site,3,std_13,0.0573,10
+campaign site,3,max_13,0.0575,10
+campaign site,3,zero_share_13,-0.0412,10
+campaign site,3,weeks_since_pickup,-0.0888,10
+campaign site,3,same_week_last_year,-0.0248,10
+campaign site,3,deliv_w0,0.0449,9
+campaign site,3,deliv_mean_4,-0.0142,9
+campaign site,3,req_known,,0
+campaign site,3,req_w0,0.1248,10
+campaign site,3,woy_sin,0.0806,10
+campaign site,3,woy_cos,0.0882,10
+campaign site,3,holiday_days,0.0423,10
+campaign site,3,h,,0
+campaign site,4,veh_w0,0.061,10
+campaign site,4,veh_w1,0.011,10
+campaign site,4,veh_w2,0.0015,10
+campaign site,4,veh_w3,-0.0142,10
+campaign site,4,mean_4,0.0071,10
+campaign site,4,mean_13,0.0461,10
+campaign site,4,std_13,0.0456,10
+campaign site,4,max_13,0.0409,10
+campaign site,4,zero_share_13,-0.0331,10
+campaign site,4,weeks_since_pickup,-0.0666,10
+campaign site,4,same_week_last_year,-0.0248,10
+campaign site,4,deliv_w0,0.0414,9
+campaign site,4,deliv_mean_4,-0.0258,9
+campaign site,4,req_known,,0
+campaign site,4,req_w0,0.092,10
+campaign site,4,woy_sin,0.0806,10
+campaign site,4,woy_cos,0.0882,10
+campaign site,4,holiday_days,0.0423,10
+campaign site,4,h,,0
+campaign site,all,veh_w0,0.2025,10
+campaign site,all,veh_w1,0.1191,10
+campaign site,all,veh_w2,0.0534,10
+campaign site,all,veh_w3,0.0148,10
+campaign site,all,mean_4,0.1211,10
+campaign site,all,mean_13,0.0696,10
+campaign site,all,std_13,0.0644,10
+campaign site,all,max_13,0.0645,10
+campaign site,all,zero_share_13,-0.0615,10
+campaign site,all,weeks_since_pickup,-0.1453,10
+campaign site,all,same_week_last_year,-0.0248,10
+campaign site,all,deliv_w0,0.0239,9
+campaign site,all,deliv_mean_4,-0.025,9
+campaign site,all,req_known,0.0814,0
+campaign site,all,req_w0,0.1872,10
+campaign site,all,woy_sin,0.0806,10
+campaign site,all,woy_cos,0.0882,10
+campaign site,all,holiday_days,0.0423,10
+campaign site,all,h,,0
+country aggregate,1,veh_w0,0.3677,17
+country aggregate,1,veh_w1,0.1446,17
+country aggregate,1,veh_w2,0.142,17
+country aggregate,1,veh_w3,0.1186,17
+country aggregate,1,mean_4,0.2763,17
+country aggregate,1,mean_13,0.2533,17
+country aggregate,1,std_13,0.2867,17
+country aggregate,1,max_13,0.2435,17
+country aggregate,1,zero_share_13,-0.2161,17
+country aggregate,1,weeks_since_pickup,-0.2664,17
+country aggregate,1,same_week_last_year,0.0098,16
+country aggregate,1,deliv_w0,0.1019,14
+country aggregate,1,deliv_mean_4,0.1628,14
+country aggregate,1,req_known,0.1654,15
+country aggregate,1,req_w0,0.1697,17
+country aggregate,1,woy_sin,-0.082,17
+country aggregate,1,woy_cos,0.079,17
+country aggregate,1,holiday_days,-0.0402,17
+country aggregate,1,h,,0
+country aggregate,2,veh_w0,0.1446,17
+country aggregate,2,veh_w1,0.142,17
+country aggregate,2,veh_w2,0.1186,17
+country aggregate,2,veh_w3,0.098,17
+country aggregate,2,mean_4,0.2167,17
+country aggregate,2,mean_13,0.2247,17
+country aggregate,2,std_13,0.231,17
+country aggregate,2,max_13,0.2025,17
+country aggregate,2,zero_share_13,-0.1642,17
+country aggregate,2,weeks_since_pickup,-0.1646,17
+country aggregate,2,same_week_last_year,0.0098,16
+country aggregate,2,deliv_w0,-0.0203,14
+country aggregate,2,deliv_mean_4,-0.0144,14
+country aggregate,2,req_known,-0.0081,11
+country aggregate,2,req_w0,0.0713,17
+country aggregate,2,woy_sin,-0.082,17
+country aggregate,2,woy_cos,0.079,17
+country aggregate,2,holiday_days,-0.0402,17
+country aggregate,2,h,,0
+country aggregate,3,veh_w0,0.142,17
+country aggregate,3,veh_w1,0.1186,17
+country aggregate,3,veh_w2,0.098,17
+country aggregate,3,veh_w3,0.0897,17
+country aggregate,3,mean_4,0.1918,17
+country aggregate,3,mean_13,0.1979,17
+country aggregate,3,std_13,0.2083,17
+country aggregate,3,max_13,0.1977,17
+country aggregate,3,zero_share_13,-0.1215,17
+country aggregate,3,weeks_since_pickup,-0.1638,17
+country aggregate,3,same_week_last_year,0.0098,16
+country aggregate,3,deliv_w0,0.0388,14
+country aggregate,3,deliv_mean_4,-0.0158,14
+country aggregate,3,req_known,-0.0448,6
+country aggregate,3,req_w0,0.0208,17
+country aggregate,3,woy_sin,-0.082,17
+country aggregate,3,woy_cos,0.079,17
+country aggregate,3,holiday_days,-0.0402,17
+country aggregate,3,h,,0
+country aggregate,4,veh_w0,0.1186,17
+country aggregate,4,veh_w1,0.098,17
+country aggregate,4,veh_w2,0.0897,17
+country aggregate,4,veh_w3,0.0825,17
+country aggregate,4,mean_4,0.1586,17
+country aggregate,4,mean_13,0.1957,17
+country aggregate,4,std_13,0.2215,17
+country aggregate,4,max_13,0.1695,17
+country aggregate,4,zero_share_13,-0.0813,17
+country aggregate,4,weeks_since_pickup,-0.1445,17
+country aggregate,4,same_week_last_year,0.0098,16
+country aggregate,4,deliv_w0,0.0074,14
+country aggregate,4,deliv_mean_4,-0.0111,14
+country aggregate,4,req_known,-0.0571,5
+country aggregate,4,req_w0,0.0304,17
+country aggregate,4,woy_sin,-0.082,17
+country aggregate,4,woy_cos,0.079,17
+country aggregate,4,holiday_days,-0.0402,17
+country aggregate,4,h,,0
+country aggregate,all,veh_w0,0.1932,17
+country aggregate,all,veh_w1,0.1258,17
+country aggregate,all,veh_w2,0.1121,17
+country aggregate,all,veh_w3,0.0972,17
+country aggregate,all,mean_4,0.2109,17
+country aggregate,all,mean_13,0.2179,17
+country aggregate,all,std_13,0.2368,17
+country aggregate,all,max_13,0.2033,17
+country aggregate,all,zero_share_13,-0.1458,17
+country aggregate,all,weeks_since_pickup,-0.1848,17
+country aggregate,all,same_week_last_year,0.0098,16
+country aggregate,all,deliv_w0,0.032,14
+country aggregate,all,deliv_mean_4,0.0304,14
+country aggregate,all,req_known,0.0139,5
+country aggregate,all,req_w0,0.0731,17
+country aggregate,all,woy_sin,-0.082,17
+country aggregate,all,woy_cos,0.079,17
+country aggregate,all,holiday_days,-0.0402,17
+country aggregate,all,h,,0
+hub,1,veh_w0,0.7738,2
+hub,1,veh_w1,0.6889,2
+hub,1,veh_w2,0.6564,2
+hub,1,veh_w3,0.5991,2
+hub,1,mean_4,0.7506,2
+hub,1,mean_13,0.7018,2
+hub,1,std_13,0.7206,2
+hub,1,max_13,0.7123,2
+hub,1,zero_share_13,-0.5942,2
+hub,1,weeks_since_pickup,-0.5096,2
+hub,1,same_week_last_year,-0.1687,2
+hub,1,deliv_w0,-0.1524,1
+hub,1,deliv_mean_4,-0.3599,1
+hub,1,req_known,0.3978,2
+hub,1,req_w0,0.4558,2
+hub,1,woy_sin,0.1909,2
+hub,1,woy_cos,0.0712,2
+hub,1,holiday_days,-0.0573,2
+hub,1,h,,0
+hub,2,veh_w0,0.6889,2
+hub,2,veh_w1,0.6564,2
+hub,2,veh_w2,0.5991,2
+hub,2,veh_w3,0.5692,2
+hub,2,mean_4,0.6996,2
+hub,2,mean_13,0.6709,2
+hub,2,std_13,0.6991,2
+hub,2,max_13,0.6835,2
+hub,2,zero_share_13,-0.5416,2
+hub,2,weeks_since_pickup,-0.4629,2
+hub,2,same_week_last_year,-0.1687,2
+hub,2,deliv_w0,-0.2248,1
+hub,2,deliv_mean_4,-0.4031,1
+hub,2,req_known,0.1034,1
+hub,2,req_w0,0.3649,2
+hub,2,woy_sin,0.1909,2
+hub,2,woy_cos,0.0712,2
+hub,2,holiday_days,-0.0573,2
+hub,2,h,,0
+hub,3,veh_w0,0.6564,2
+hub,3,veh_w1,0.5991,2
+hub,3,veh_w2,0.5692,2
+hub,3,veh_w3,0.5732,2
+hub,3,mean_4,0.6821,2
+hub,3,mean_13,0.6392,2
+hub,3,std_13,0.6819,2
+hub,3,max_13,0.671,2
+hub,3,zero_share_13,-0.495,2
+hub,3,weeks_since_pickup,-0.4305,2
+hub,3,same_week_last_year,-0.1687,2
+hub,3,deliv_w0,-0.1784,1
+hub,3,deliv_mean_4,-0.3472,1
+hub,3,req_known,,0
+hub,3,req_w0,0.3022,2
+hub,3,woy_sin,0.1909,2
+hub,3,woy_cos,0.0712,2
+hub,3,holiday_days,-0.0573,2
+hub,3,h,,0
+hub,4,veh_w0,0.5991,2
+hub,4,veh_w1,0.5692,2
+hub,4,veh_w2,0.5732,2
+hub,4,veh_w3,0.5077,2
+hub,4,mean_4,0.6531,2
+hub,4,mean_13,0.6131,2
+hub,4,std_13,0.6494,2
+hub,4,max_13,0.6405,2
+hub,4,zero_share_13,-0.4583,2
+hub,4,weeks_since_pickup,-0.3704,2
+hub,4,same_week_last_year,-0.1687,2
+hub,4,deliv_w0,-0.1077,1
+hub,4,deliv_mean_4,-0.3104,1
+hub,4,req_known,,0
+hub,4,req_w0,0.268,2
+hub,4,woy_sin,0.1909,2
+hub,4,woy_cos,0.0712,2
+hub,4,holiday_days,-0.0573,2
+hub,4,h,,0
+hub,all,veh_w0,0.6796,2
+hub,all,veh_w1,0.6284,2
+hub,all,veh_w2,0.5995,2
+hub,all,veh_w3,0.5623,2
+hub,all,mean_4,0.6963,2
+hub,all,mean_13,0.6562,2
+hub,all,std_13,0.6877,2
+hub,all,max_13,0.6768,2
+hub,all,zero_share_13,-0.5223,2
+hub,all,weeks_since_pickup,-0.4433,2
+hub,all,same_week_last_year,-0.1687,2
+hub,all,deliv_w0,-0.1658,1
+hub,all,deliv_mean_4,-0.3551,1
+hub,all,req_known,0.2506,0
+hub,all,req_w0,0.3477,2
+hub,all,woy_sin,0.1909,2
+hub,all,woy_cos,0.0712,2
+hub,all,holiday_days,-0.0573,2
+hub,all,h,,0
+all,1,veh_w0,0.3677,29
+all,1,veh_w1,0.2133,29
+all,1,veh_w2,0.1572,29
+all,1,veh_w3,0.1186,29
+all,1,mean_4,0.2963,29
+all,1,mean_13,0.205,29
+all,1,std_13,0.2406,29
+all,1,max_13,0.234,29
+all,1,zero_share_13,-0.2,29
+all,1,weeks_since_pickup,-0.2664,29
+all,1,same_week_last_year,0.0053,28
+all,1,deliv_w0,0.0728,25
+all,1,deliv_mean_4,0.0206,25
+all,1,req_known,0.1899,27
+all,1,req_w0,0.2175,29
+all,1,woy_sin,-0.003,29
+all,1,woy_cos,0.079,29
+all,1,holiday_days,-0.0163,29
+all,1,h,,0
+all,2,veh_w0,0.2133,29
+all,2,veh_w1,0.1572,29
+all,2,veh_w2,0.1186,29
+all,2,veh_w3,0.098,29
+all,2,mean_4,0.2311,29
+all,2,mean_13,0.147,29
+all,2,std_13,0.1802,29
+all,2,max_13,0.1664,29
+all,2,zero_share_13,-0.1177,29
+all,2,weeks_since_pickup,-0.2113,29
+all,2,same_week_last_year,0.0053,28
+all,2,deliv_w0,-0.0265,24
+all,2,deliv_mean_4,-0.0295,24
+all,2,req_known,-0.0081,15
+all,2,req_w0,0.1155,29
+all,2,woy_sin,-0.003,29
+all,2,woy_cos,0.079,29
+all,2,holiday_days,-0.0163,29
+all,2,h,,0
+all,3,veh_w0,0.1572,29
+all,3,veh_w1,0.1186,29
+all,3,veh_w2,0.098,29
+all,3,veh_w3,0.0897,29
+all,3,mean_4,0.1633,29
+all,3,mean_13,0.1229,29
+all,3,std_13,0.1416,29
+all,3,max_13,0.1099,29
+all,3,zero_share_13,-0.0923,29
+all,3,weeks_since_pickup,-0.1638,29
+all,3,same_week_last_year,0.0053,28
+all,3,deliv_w0,0.0154,24
+all,3,deliv_mean_4,-0.0196,24
+all,3,req_known,-0.0448,6
+all,3,req_w0,0.0977,29
+all,3,woy_sin,-0.003,29
+all,3,woy_cos,0.079,29
+all,3,holiday_days,-0.0163,29
+all,3,h,,0
+all,4,veh_w0,0.1186,29
+all,4,veh_w1,0.098,29
+all,4,veh_w2,0.0897,29
+all,4,veh_w3,0.0411,29
+all,4,mean_4,0.1033,29
+all,4,mean_13,0.0788,29
+all,4,std_13,0.075,29
+all,4,max_13,0.0761,29
+all,4,zero_share_13,-0.057,29
+all,4,weeks_since_pickup,-0.1249,29
+all,4,same_week_last_year,0.0053,28
+all,4,deliv_w0,0.0074,24
+all,4,deliv_mean_4,-0.0254,24
+all,4,req_known,-0.0571,5
+all,4,req_w0,0.074,29
+all,4,woy_sin,-0.003,29
+all,4,woy_cos,0.079,29
+all,4,holiday_days,-0.0163,29
+all,4,h,,0
+all,all,veh_w0,0.2142,29
+all,all,veh_w1,0.1468,29
+all,all,veh_w2,0.1159,29
+all,all,veh_w3,0.0869,29
+all,all,mean_4,0.1985,29
+all,all,mean_13,0.1384,29
+all,all,std_13,0.1594,29
+all,all,max_13,0.1466,29
+all,all,zero_share_13,-0.1168,29
+all,all,weeks_since_pickup,-0.1916,29
+all,all,same_week_last_year,0.0053,28
+all,all,deliv_w0,0.0173,24
+all,all,deliv_mean_4,-0.0135,24
+all,all,req_known,0.02,5
+all,all,req_w0,0.1262,29
+all,all,woy_sin,-0.003,29
+all,all,woy_cos,0.079,29
+all,all,holiday_days,-0.0163,29
+all,all,h,,0

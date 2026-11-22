@@ -1,0 +1,22 @@
+group,lag,median_r,series
+campaign site,1,0.1929,10
+campaign site,2,0.0091,10
+campaign site,3,0.0171,10
+campaign site,4,-0.0235,10
+campaign site,8,-0.007,10
+campaign site,13,-0.0364,10
+campaign site,26,-0.0627,7
+country aggregate,1,0.2194,12
+country aggregate,2,-0.0225,12
+country aggregate,3,-0.0208,12
+country aggregate,4,-0.0375,12
+country aggregate,8,-0.0458,12
+country aggregate,13,-0.0519,11
+country aggregate,26,-0.051,7
+hub,1,0.4388,2
+hub,2,0.2938,2
+hub,3,0.2169,2
+hub,4,0.1395,2
+hub,8,-0.0658,2
+hub,13,0.1699,2
+hub,26,-0.0234,2
