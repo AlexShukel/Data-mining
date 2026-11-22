@@ -1,0 +1,17 @@
+split,group,rows,series,inputs,rows_with_nan_input
+all,all,19200,30,19,0
+all,hub,1280,2,19,0
+all,campaign site,6400,10,19,0
+all,country aggregate,11520,18,19,0
+train,all,8760,30,19,0
+train,hub,584,2,19,0
+train,campaign site,2920,10,19,0
+train,country aggregate,5256,18,19,0
+validation,all,6240,30,19,0
+validation,hub,416,2,19,0
+validation,campaign site,2080,10,19,0
+validation,country aggregate,3744,18,19,0
+test,all,4200,30,19,0
+test,hub,280,2,19,0
+test,campaign site,1400,10,19,0
+test,country aggregate,2520,18,19,0

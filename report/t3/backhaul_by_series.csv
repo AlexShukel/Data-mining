@@ -1,0 +1,11 @@
+series,group,lag,r
+Site I,campaign site,0,0.0618
+Site I,campaign site,1,0.0011
+Site I,campaign site,2,-0.0854
+Site I,campaign site,3,-0.0847
+Site I,campaign site,4,-0.0959
+Site D,campaign site,0,0.1273
+Site D,campaign site,1,0.0463
+Site D,campaign site,2,0.0817
+Site D,campaign site,3,0.4313
+Site D,campaign site,4,0.2373
