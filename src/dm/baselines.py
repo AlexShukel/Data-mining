@@ -86,7 +86,9 @@ def score(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
 
 
 def series_groups(panel: pd.DataFrame, since=pn.BREAK) -> pd.Series:
-    """hub (smooth/erratic location series), campaign site (other locations), country aggregate."""
+    """hub (smooth/erratic location series), campaign site (other locations), country aggregate.
+    The label is computed from the whole panel since `since`, including weeks after any forecast origin, so it
+    uses hindsight; it is used only to group the results, never as a forecast input."""
     cls = pn.intermittency(panel, since=since, active_span=True)["class"]
     kind = panel.drop_duplicates("series_id").set_index("series_id")["kind"].sort_index()
     hub = kind.index.map(lambda s: cls.get(s, "empty") in ("smooth", "erratic"))

@@ -1,7 +1,9 @@
 """Course task 2 entry point: data quality audit, split description and baseline benchmark on the real
 extracts. Writes aggregates only (no row-level data, no city names, no label -> loc_id mapping) to report/t2/.
 
-    python -m dm.t2 [--raw data/raw] [--out report/t2] [--extract-date 2026-10-13]"""
+    python -m dm.t2 [--raw data/raw] [--out report/t2] [--extract-date YYYY-MM-DD]
+
+Without --extract-date the extract date is the latest submit_day in the order book."""
 from __future__ import annotations
 
 import argparse
@@ -26,8 +28,8 @@ RULES = ("seasonal_naive", "recent_mean", "order_book", "order_book_incl_monday"
 MAIN_RULES = RULES[:3]  # rules known at the origin; the Monday variant is a sensitivity check
 RULE_NAMES = {"seasonal_naive": "same week last year", "recent_mean": "mean of last 4 weeks",
               "order_book": "requests known at the origin"}
+GROUP_TITLES = {"hub": "Hubs", "campaign site": "Campaign sites", "country aggregate": "Country groups"}
 SPLIT_COLORS = {"history": "#e4e4e0", "train": "#cde2fb", "validation": "#fbe3d6", "test": "#d6f0e5"}
-DEFAULT_EXTRACT_DATE = "2026-10-13"
 
 
 def _key(group: str) -> str:
@@ -132,7 +134,7 @@ def fig_baselines(by_gh: pd.DataFrame, path: Path) -> None:
         for rule in MAIN_RULES:
             d = by_gh[(by_gh["group"] == group) & (by_gh["rule"] == rule)].sort_values("h")
             ax.plot(d["h"], d["mae"], marker="o", color=colors[rule], label=RULE_NAMES[rule])
-        ax.set_title(group, fontsize=9)
+        ax.set_title(GROUP_TITLES[group], fontsize=9)
         ax.set_xticks(list(bl.HORIZONS))
         ax.set_xlabel("horizon (weeks)")
         ax.set_ylim(bottom=0)
@@ -153,8 +155,8 @@ def _num(x):
     return x
 
 
-def build_numbers(ext, audit, cleaning, series_map, panel, groups, tables, last_load) -> dict:
-    n: dict = {}
+def build_numbers(ext, audit, cleaning, series_map, panel, groups, tables, last_load, extract_date) -> dict:
+    n: dict = {"extract_date": str(pd.Timestamp(extract_date).date())}
     comp, uniq, val, ref = audit["completeness"], audit["uniqueness"], audit["validity"], audit["referential"]
     for e in ext:
         n[f"rows_{e}"] = len(ext[e])
@@ -205,10 +207,13 @@ def build_numbers(ext, audit, cleaning, series_map, panel, groups, tables, last_
     return {k: ([_num(i) for i in v] if isinstance(v, list) else _num(v)) for k, v in n.items()}
 
 
-def run(raw_dir, out_dir, extract_date=DEFAULT_EXTRACT_DATE) -> dict:
+def run(raw_dir, out_dir, extract_date=None) -> dict:
+    """extract_date defaults to the latest submit_day in the order book (the day the extract was taken)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     ext = pn.load_extracts(raw_dir)
+    if extract_date is None:
+        extract_date = ext["orderbook"]["submit_day"].max()
     audit = quality.audit(ext, extract_date)
     write_quality(audit, out)
 
@@ -232,7 +237,7 @@ def run(raw_dir, out_dir, extract_date=DEFAULT_EXTRACT_DATE) -> dict:
     fig_baselines(tables["baselines_by_group_h"], out / "fig_baselines.pdf")
 
     numbers = build_numbers(ext, audit, cleaning, series_map, panel, groups, tables,
-                            ext["pickups"]["day"].max())
+                            ext["pickups"]["day"].max(), extract_date)
     (out / "numbers.json").write_text(json.dumps(numbers, indent=2, ensure_ascii=False) + "\n")
     print_summary(numbers, tables["baselines_by_group"])
     return numbers
@@ -259,7 +264,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--raw", default="data/raw")
     ap.add_argument("--out", default="report/t2")
-    ap.add_argument("--extract-date", default=DEFAULT_EXTRACT_DATE)
+    ap.add_argument("--extract-date", default=None,
+                    help="day the extracts were taken (default: latest submit_day in the order book)")
     a = ap.parse_args()
     run(a.raw, a.out, a.extract_date)
 

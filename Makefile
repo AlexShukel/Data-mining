@@ -16,7 +16,7 @@ test:
 	uv run pytest -q
 
 t2:
-	PYTHONPATH=src uv run python -m dm.t2
+	PYTHONPATH=src .venv/bin/python -m dm.t2
 
 lint:
 	uv run ruff check src
