@@ -72,12 +72,21 @@ def level_by_split(panel: pd.DataFrame) -> pd.DataFrame:
                            ignore_index=True)
 
 
-def autocorrelation(panel: pd.DataFrame, lags=LAGS) -> pd.DataFrame:
+def autocorrelation(panel: pd.DataFrame, lags=LAGS, period: str = "analysis") -> pd.DataFrame:
     """Median over the series of each group of the Pearson correlation of `vehicles` with itself `lag` weeks
-    earlier, over pairs of weeks from BREAK to the end of the validation period. Series with a constant
-    side are skipped; `series` counts those with a defined value."""
-    d = _analysis(panel)
-    d = d[d["week_start"] >= BREAK].sort_values(["series_id", "week_start"])
+    earlier. Series with a constant side are skipped; `series` counts those with a defined value.
+
+    `period` selects the pairs of weeks: "analysis" uses pairs with both weeks from BREAK to the end
+    of the validation period, "validation" pairs with both weeks in the validation year (so no pair
+    spans the jump in level between training and validation)."""
+    if period == "analysis":
+        d = _analysis(panel)
+        d = d[d["week_start"] >= BREAK]
+    elif period == "validation":
+        d = panel[panel["split"] == "validation"]
+    else:
+        raise ValueError(f"period must be 'analysis' or 'validation', not {period!r}")
+    d = d.sort_values(["series_id", "week_start"])
     rec = []
     for sid, s in d.groupby("series_id"):
         x = s["vehicles"].to_numpy(dtype=float)
@@ -100,10 +109,11 @@ def seasonal_index(panel: pd.DataFrame) -> pd.DataFrame:
                          "index": tot.to_numpy() / avg if avg > 0 else np.nan})
 
 
-def holiday_effect(features: pd.DataFrame) -> pd.DataFrame:
-    """Per group, from the h == 1 analysis rows: mean target in weeks with 0, 1 and 2 or more holiday days,
-    and the number of rows in each class (columns mean_y_0/1/2plus, n_0/1/2plus)."""
-    d = _analysis(features[features["h"] == 1])
+def holiday_effect(features: pd.DataFrame, splits: tuple[str, ...] = ANALYSIS) -> pd.DataFrame:
+    """Per group, from the h == 1 rows whose target week lies in `splits` (default: the
+    analysis period): mean target in weeks with 0, 1 and 2 or more holiday days, and the number
+    of rows in each class (columns mean_y_0/1/2plus, n_0/1/2plus)."""
+    d = features[(features["h"] == 1) & features["split"].isin(splits)]
     cls = {"0": d["holiday_days"] == 0, "1": d["holiday_days"] == 1, "2plus": d["holiday_days"] >= 2}
     rows = []
     for name, g in d.groupby("group", sort=True):
@@ -194,7 +204,13 @@ def feature_relevance(features: pd.DataFrame, feature_names, target: str = "y") 
 
     The pooled row is the mean over the horizons of the per-horizon scores (NaN-skipping, NaN if all are
     NaN) with n summed. No score is computed on stacked horizons: inputs that do not change with h would
-    be duplicated points there, which inflates a nearest-neighbour MI estimate."""
+    be duplicated points there, which inflates a nearest-neighbour MI estimate. So the pooled
+    `spearman` averages only the horizons where it is defined (an input that is constant at a
+    horizon is skipped there), while the pooled `n` counts the rows of all horizons.
+
+    All series of a group are scored together, so the scores also reward an input for telling a
+    large series from a small one and for following a change in level between periods; see
+    `within_series_relevance` and `relevance_noise_floor`."""
     rows = []
     for name, d in _with_all(_analysis(features)):
         per_h = []
@@ -214,6 +230,71 @@ def feature_relevance(features: pd.DataFrame, feature_names, target: str = "y") 
                              "mi": r["mi"].mean() if r["mi"].notna().any() else np.nan,
                              "n": int(r["n"].sum())})
     return pd.DataFrame(rows, columns=["group", "h", "feature", "spearman", "mi", "n"])
+
+
+def within_series_relevance(features: pd.DataFrame, feature_names,
+                            target: str = "y") -> pd.DataFrame:
+    """Per group and `all`, per horizon and feature, on analysis rows: the Spearman correlation
+    between the feature and the target computed inside each series, then the median over the
+    series of the group.
+
+    `series` counts the series with a defined value (a series where the feature or the target is
+    constant, or with fewer than 3 complete rows, is skipped). Pooled rows (`h` = "all") hold the
+    mean over the horizons of `median_spearman` (NaN-skipping) and the smallest `series` of the
+    horizons. Each series is scored on its own, so differences in level between series do not
+    enter the score."""
+    cols = ["group", "h", "feature", "median_spearman", "series"]
+    d = _analysis(features)
+    rec = [{"group": g["group"].iloc[0], "series_id": sid, "h": int(h), "feature": f,
+            "r": _spearman(g[f], g[target])}
+           for (sid, h), g in d.groupby(["series_id", "h"], sort=True) for f in feature_names]
+    per = pd.DataFrame(rec, columns=["group", "series_id", "h", "feature", "r"])
+    rows = []
+    for name, p in _with_all(per):
+        per_h = []
+        for h in sorted(p["h"].unique()):
+            for f in feature_names:
+                r = p.loc[(p["h"] == h) & (p["feature"] == f), "r"].dropna()
+                per_h.append({"group": name, "h": int(h), "feature": f, "series": len(r),
+                              "median_spearman": r.median() if len(r) else np.nan})
+        rows += per_h
+        ph = pd.DataFrame(per_h, columns=cols)
+        for f in feature_names:
+            r = ph[ph["feature"] == f]
+            if len(r):
+                m = r["median_spearman"]
+                rows.append({"group": name, "h": "all", "feature": f,
+                             "median_spearman": m.mean() if m.notna().any() else np.nan,
+                             "series": int(r["series"].min())})
+    return pd.DataFrame(rows, columns=cols)
+
+
+def relevance_noise_floor(features: pd.DataFrame, feature_name: str, n_shuffles: int = 20,
+                          random_state: int = 0, target: str = "y") -> pd.DataFrame:
+    """Per group and `all`: the mutual information a feature with no link to the target gets.
+
+    On the analysis rows without NaN in the feature, the feature values are shuffled inside the
+    group (separately at each horizon, so every horizon keeps its own values) and the MI with the
+    target is computed as in `feature_relevance` (per horizon, then the mean over the horizons).
+    This is repeated `n_shuffles` times; shuffle k uses the seed (random_state, k). `mean_mi` and
+    `max_mi` summarise the shuffles: a real score at or below them shows no detectable link."""
+    d = _analysis(features)
+    d = d[d[feature_name].notna() & d[target].notna()]
+    rows = []
+    for name, g in _with_all(d):
+        scores = []
+        for k in range(n_shuffles):
+            rng = np.random.default_rng([random_state, k])
+            per_h = []
+            for _, s in g.groupby("h", sort=True):
+                x = pd.Series(rng.permutation(s[feature_name].to_numpy()))
+                per_h.append(_mi(x, s[target].reset_index(drop=True)))
+            per_h = [m for m in per_h if not np.isnan(m)]
+            scores.append(float(np.mean(per_h)) if per_h else np.nan)
+        s = pd.Series(scores, dtype=float)
+        rows.append({"group": name, "feature": feature_name, "mean_mi": s.mean(), "max_mi": s.max(),
+                     "n_shuffles": n_shuffles})
+    return pd.DataFrame(rows, columns=["group", "feature", "mean_mi", "max_mi", "n_shuffles"])
 
 
 def redundant_pairs(features: pd.DataFrame, feature_names, threshold: float = 0.9) -> pd.DataFrame:

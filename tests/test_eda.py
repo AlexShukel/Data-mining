@@ -80,6 +80,23 @@ def test_autocorrelation_alternating_series():
     assert (out["series"] == 1).all()  # the constant series is skipped
 
 
+def test_autocorrelation_validation_only_removes_level_jump():
+    # training weeks alternate 0/1, validation weeks alternate 100/110: over the analysis period
+    # the jump in level makes neighbouring weeks look alike, inside 2025 they always differ
+    p = make_panel({"a": ("hub", lambda i: i % 2, None)})
+    v = p["split"] == "validation"
+    p.loc[v, "vehicles"] = 100 + 10 * p.loc[v, "vehicles"]
+    default = eda.autocorrelation(p)
+    pd.testing.assert_frame_equal(default, eda.autocorrelation(p, period="analysis"))
+    assert default.set_index("lag").loc[1, "median_r"] > 0.9
+    val = eda.autocorrelation(p, period="validation").set_index("lag")
+    assert val.loc[1, "median_r"] == pytest.approx(-1.0)  # by hand: each pair is 100/110 or 110/100
+    assert val.loc[2, "median_r"] == pytest.approx(1.0)
+    assert val.loc[1, "series"] == 1
+    with pytest.raises(ValueError):
+        eda.autocorrelation(p, period="test")
+
+
 def test_seasonal_index():
     wk1 = lambda i: 0  # placeholder replaced below
     p = make_panel({"a": ("hub", wk1, None), "b": ("campaign site", lambda i: 50, None)})
@@ -106,6 +123,21 @@ def test_holiday_effect():
     assert (hub["n_0"], hub["n_1"], hub["n_2plus"]) == (2, 1, 2)
     site = out.loc["campaign site"]
     assert site["mean_y_1"] == 6 and site["n_0"] == 0 and np.isnan(site["mean_y_0"])
+
+
+def test_holiday_effect_validation_only():
+    # low training level, high validation level: the default mixes both years
+    rows = [{"split": s, "group": "hub", "y": y, "h": 1, "holiday_days": hd} for s, y, hd in [
+        ("train", 2, 0), ("train", 2, 0), ("train", 1, 1), ("validation", 100, 0),
+        ("validation", 120, 0), ("validation", 60, 1), ("validation", 30, 2), ("test", 999, 1)]]
+    f = pd.DataFrame(rows)
+    default = eda.holiday_effect(f)
+    pd.testing.assert_frame_equal(default, eda.holiday_effect(f, splits=("train", "validation")))
+    d = default.set_index("group").loc["hub"]
+    assert (d["mean_y_0"], d["mean_y_1"], d["n_0"], d["n_1"]) == (56, 30.5, 4, 2)
+    v = eda.holiday_effect(f, splits=("validation",)).set_index("group").loc["hub"]
+    assert (v["mean_y_0"], v["mean_y_1"], v["mean_y_2plus"]) == (110, 60, 30)
+    assert (v["n_0"], v["n_1"], v["n_2plus"]) == (2, 1, 1)
 
 
 def test_outlier_weeks():
@@ -179,6 +211,69 @@ def test_feature_relevance_pooled_is_mean_over_horizons():
     assert pooled["mi"] == pytest.approx(per_h["mi"].mean()) and pooled["mi"] < 0.15
     assert pooled["spearman"] == pytest.approx(per_h["spearman"].mean())
     assert pooled["n"] == per_h["n"].sum() == 4 * m
+
+
+def _two_levels(n=200, seed=0):
+    """Hub series a (level 10) and b (level 1000), h = 1 and 2, plus a campaign site c with a
+    constant target. `level` is the series level plus noise unrelated to y; `track` follows y
+    inside every series."""
+    rng = np.random.default_rng(seed)
+    parts = []
+    spec = [("a", "hub", 10.0), ("b", "hub", 1000.0), ("c", "campaign site", 50.0)]
+    for sid, group, level in spec:
+        for h in (1, 2):
+            y = level + rng.normal(size=n) if sid != "c" else np.full(n, level)
+            parts.append(pd.DataFrame({
+                "series_id": sid, "split": np.where(np.arange(n) < n // 2, "train", "validation"),
+                "group": group, "y": y, "h": h, "holiday_days": 0,
+                "level": level + rng.normal(size=n), "track": y + 0.01 * rng.normal(size=n)}))
+    f = pd.concat(parts, ignore_index=True)
+    test = f.iloc[:50].assign(split="test", y=-1e6, level=1e6)  # would break the tests if used
+    return pd.concat([f, test], ignore_index=True)
+
+
+def test_within_series_relevance_ignores_level_differences():
+    f = _two_levels()
+    pooled = eda.feature_relevance(f, ["level", "track"])
+    pooled = pooled[(pooled["group"] == "hub") & (pooled["h"] == "all")].set_index("feature")
+    assert pooled.loc["level", "spearman"] > 0.7  # rewards telling series a from series b
+    out = eda.within_series_relevance(f, ["level", "track"])
+    assert list(out.columns) == ["group", "h", "feature", "median_spearman", "series"]
+    assert set(out["group"]) == {"hub", "campaign site", "all"}
+    hub = out[out["group"] == "hub"]
+    per_h = hub[hub["h"] != "all"].set_index(["feature", "h"])
+    pool = hub[hub["h"] == "all"].set_index("feature")
+    assert abs(pool.loc["level", "median_spearman"]) < 0.15
+    assert pool.loc["track", "median_spearman"] > 0.99
+    assert pool.loc["level", "median_spearman"] == pytest.approx(
+        per_h.loc["level", "median_spearman"].mean())
+    assert pool.loc["track", "series"] == 2
+    a = f[(f["series_id"] == "a") & (f["h"] == 1) & (f["split"] != "test")]
+    b = f[(f["series_id"] == "b") & (f["h"] == 1) & (f["split"] != "test")]
+    assert per_h.loc[("level", 1), "median_spearman"] == pytest.approx(
+        np.median([eda._spearman(a["level"], a["y"]), eda._spearman(b["level"], b["y"])]))
+    site = out[(out["group"] == "campaign site") & (out["h"] == "all")].set_index("feature")
+    assert (site["series"] == 0).all() and site["median_spearman"].isna().all()  # constant target
+    alls = out[(out["group"] == "all") & (out["h"] == 1)].set_index("feature")
+    assert alls.loc["track", "series"] == 2
+
+
+def test_relevance_noise_floor():
+    f = _two_levels()
+    f["copy"] = f["y"]
+    out = eda.relevance_noise_floor(f, "copy", n_shuffles=5, random_state=3)
+    assert list(out.columns) == ["group", "feature", "mean_mi", "max_mi", "n_shuffles"]
+    assert set(out["group"]) == {"hub", "campaign site", "all"}
+    again = eda.relevance_noise_floor(f, "copy", n_shuffles=5, random_state=3)
+    pd.testing.assert_frame_equal(out, again)
+    assert not out.equals(eda.relevance_noise_floor(f, "copy", n_shuffles=5, random_state=4))
+    real = eda.feature_relevance(f, ["copy"])
+    real = real[real["h"] == "all"].set_index("group")["mi"]
+    floor = out.set_index("group")
+    for g in ("hub", "all"):
+        assert floor.loc[g, "mean_mi"] <= floor.loc[g, "max_mi"] < 0.15
+        assert real[g] > 1.0 > 5 * floor.loc[g, "max_mi"]
+    assert (out["n_shuffles"] == 5).all() and (out["feature"] == "copy").all()
 
 
 def test_feature_relevance_tiny_sample_does_not_raise():

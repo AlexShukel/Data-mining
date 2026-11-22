@@ -1,5 +1,6 @@
 """End-to-end test of dm.t3 on the tiny synthetic raw directory shared through conftest."""
 import json
+import re
 import sys
 
 import pandas as pd
@@ -11,7 +12,8 @@ from dm import t3
 
 CSVS = ["feature_list", "distribution", "level_by_split", "autocorrelation", "seasonal_index",
         "holiday_effect", "outliers", "backhaul_summary", "backhaul_by_series", "feature_relevance",
-        "redundant_pairs", "feature_table_size"]
+        "redundant_pairs", "feature_table_size", "autocorrelation_validation",
+        "relevance_within_series", "relevance_noise_floor", "holiday_effect_validation"]
 FIGS = ["fig_distribution", "fig_seasonality", "fig_autocorrelation", "fig_relevance"]
 
 
@@ -70,6 +72,41 @@ def test_numbers_keys(dirs):
     assert n["n_inputs"] == len(ft.FEATURES)
     assert isinstance(n["redundant_pairs"], list)
     assert len(n["relevance_hub_top5"]) == 5
+
+
+def test_supporting_statistics(dirs):
+    out, _ = dirs
+    n = json.loads((out / "numbers.json").read_text())
+    for key in ["autocorrelation_validation_hub_lag1", "autocorrelation_validation_hub_lag4",
+                "within_series_hub_top1_feature", "within_series_hub_top1_median_spearman",
+                "within_series_all_top1_feature", "noise_floor_feature", "noise_floor_n_shuffles",
+                "noise_floor_hub_mean_mi", "noise_floor_hub_max_mi", "noise_floor_all_max_mi",
+                "holiday_effect_validation_hub_mean_y_0", "holiday_effect_validation_hub_n_0",
+                "holiday_effect_validation_hub_n_2plus"]:
+        assert key in n, key
+    for f in t3.WITHIN_SERIES_KEYS:
+        assert f"within_series_hub_{f}" in n and f"within_series_all_{f}" in n, f
+    assert n["noise_floor_feature"] == "max_13"
+    assert n["within_series_hub_top1_feature"] != "h"
+    ac = pd.read_csv(out / "autocorrelation_validation.csv")
+    assert list(ac.columns) == ["group", "lag", "median_r", "series"]
+    ws = pd.read_csv(out / "relevance_within_series.csv", dtype={"h": str})
+    assert list(ws.columns) == ["group", "h", "feature", "median_spearman", "series"]
+    assert set(ws["feature"]) == set(ft.FEATURES) and "all" in set(ws["h"])
+    nf = pd.read_csv(out / "relevance_noise_floor.csv")
+    assert list(nf.columns) == ["group", "feature", "mean_mi", "max_mi", "n_shuffles"]
+    assert (nf["feature"] == "max_13").all() and "all" in set(nf["group"])
+    hv = pd.read_csv(out / "holiday_effect_validation.csv")
+    he = pd.read_csv(out / "holiday_effect.csv")
+    assert list(hv.columns) == list(he.columns)
+    assert (hv["n_0"] + hv["n_1"] + hv["n_2plus"] <= he["n_0"] + he["n_1"] + he["n_2plus"]).all()
+
+
+def test_relevance_figure_size(dirs):
+    # about 5 inches wide so that the labels print larger at two thirds of the text width
+    pdf = (dirs[0] / "fig_relevance.pdf").read_bytes()
+    box = re.search(rb"/MediaBox \[ 0 0 ([\d.]+) ([\d.]+) \]", pdf)
+    assert float(box.group(1)) / 72 == pytest.approx(5.0)
 
 
 def test_numbers_are_plain(dirs):

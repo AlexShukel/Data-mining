@@ -23,6 +23,11 @@ from dm.t2 import (GROUP_TITLES, GROUPS, SPLITS, _key, _num, build_inputs,  # no
 
 GROUP_COLORS = {"hub": viz.HUB, "campaign site": viz.CAMPAIGN, "country aggregate": viz.PALETTE[2]}
 AC_LAGS = (1, 4, 52)
+AC_VALIDATION_LAGS = (1, 4)
+NOISE_FLOOR_INPUT = "max_13"
+# inputs whose pooled within-series rank correlation goes to numbers.json for every group
+WITHIN_SERIES_KEYS = ("max_13", "mean_4", "veh_w0", "same_week_last_year", "req_known",
+                      "deliv_mean_4", "holiday_days")
 # name: (family, plain phrase, why it is known at the origin)
 INPUTS = {
     "veh_w0": ("past pickups", "pickups in the last week", "pickups up to the origin Sunday"),
@@ -139,13 +144,14 @@ def fig_relevance(rel: pd.DataFrame, path: Path, top: int = 10) -> None:
     viz.use_style()
     pooled = rel[(rel["h"] == "all") & (rel["feature"] != "h")]
     groups = [g for g in GROUPS if g in set(pooled["group"])]
-    fig, axes = plt.subplots(len(groups), 1, figsize=(7, 2.6 * len(groups)), squeeze=False)
+    # about 5 x 6 inches: the labels print larger when the report shows it at 2/3 of the text width
+    fig, axes = plt.subplots(len(groups), 1, figsize=(5, 2.0 * len(groups)), squeeze=False)
     for ax, g in zip(axes[:, 0], groups):
         d = pooled[pooled["group"] == g].nlargest(top, "mi").iloc[::-1]
         ax.barh([INPUTS[f][1] for f in d["feature"]], d["mi"], color=GROUP_COLORS[g])
         ax.set_title(GROUP_TITLES[g], fontsize=9)
         ax.tick_params(axis="y", labelsize=8)
-    axes[-1, 0].set_xlabel("mutual information with the pickups (higher = more informative)")
+    axes[-1, 0].set_xlabel("mutual information with the pickups\n(higher = more informative)")
     fig.tight_layout()
     fig.savefig(path)
     plt.close(fig)
@@ -198,7 +204,36 @@ def build_numbers(features, tables, unknown) -> dict:
     n["redundant_pairs"] = [f"{r.feature_a} ~ {r.feature_b}: spearman {r.spearman:.3f}" for r in rp.itertuples()]
     n["redundant_pairs_count"] = len(rp)
     n["countries_without_holiday_calendar"] = unknown
+    n.update(supporting_numbers(tables))
     return {k: ([_num(i) for i in v] if isinstance(v, list) else _num(v)) for k, v in n.items()}
+
+
+def supporting_numbers(tables) -> dict:
+    """Flat keys of the statistics that separate week-to-week information from level differences:
+    autocorrelation inside the validation year, within-series rank correlation (top five per group
+    and selected inputs), the shuffled-input noise floor of the MI, holiday effect in 2025 only."""
+    n: dict = {}
+    for r in tables["autocorrelation_validation"].itertuples():
+        if r.lag in AC_VALIDATION_LAGS:
+            n[f"autocorrelation_validation_{_key(r.group)}_lag{r.lag}"] = r.median_r
+    ws = tables["relevance_within_series"]
+    pooled = ws[(ws["h"] == "all") & (ws["feature"] != "h")]
+    for g in [*GROUPS, "all"]:
+        d = pooled[pooled["group"] == g].dropna(subset=["median_spearman"])
+        for i, r in enumerate(d.nlargest(5, "median_spearman").itertuples(), 1):
+            n[f"within_series_{_key(g)}_top{i}_feature"] = r.feature
+            n[f"within_series_{_key(g)}_top{i}_median_spearman"] = r.median_spearman
+        val = d.set_index("feature")["median_spearman"]
+        for f in WITHIN_SERIES_KEYS:
+            if f in val.index:
+                n[f"within_series_{_key(g)}_{f}"] = val[f]
+    nf = tables["relevance_noise_floor"]
+    n["noise_floor_feature"] = NOISE_FLOOR_INPUT
+    n["noise_floor_n_shuffles"] = int(nf["n_shuffles"].iloc[0]) if len(nf) else 0
+    n.update(_flat("noise_floor", nf, ["mean_mi", "max_mi"]))
+    n.update(_flat("holiday_effect_validation", tables["holiday_effect_validation"],
+                   [f"{a}_{k}" for a in ("mean_y", "n") for k in ("0", "1", "2plus")]))
+    return n
 
 
 def run(raw_dir, out_dir, processed_dir) -> dict:
@@ -221,7 +256,11 @@ def run(raw_dir, out_dir, processed_dir) -> dict:
         "backhaul_summary": eda.backhaul_summary(bh),
         "feature_relevance": eda.feature_relevance(features, ft.FEATURES),
         "redundant_pairs": eda.redundant_pairs(features, ft.FEATURES),
-        "feature_table_size": table_size(features)}
+        "feature_table_size": table_size(features),
+        "autocorrelation_validation": eda.autocorrelation(panel, period="validation"),
+        "relevance_within_series": eda.within_series_relevance(features, ft.FEATURES),
+        "relevance_noise_floor": eda.relevance_noise_floor(features, NOISE_FLOOR_INPUT),
+        "holiday_effect_validation": eda.holiday_effect(features, splits=("validation",))}
     for name, df in tables.items():
         df.round(4).to_csv(out / f"{name}.csv", index=False)
     feature_list().to_csv(out / "feature_list.csv", index=False)
