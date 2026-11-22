@@ -207,24 +207,32 @@ def build_numbers(ext, audit, cleaning, series_map, panel, groups, tables, last_
     return {k: ([_num(i) for i in v] if isinstance(v, list) else _num(v)) for k, v in n.items()}
 
 
+def build_inputs(raw_dir) -> dict:
+    """Extracts, selected series, cleaned order book, weekly panel (with `split`) and series groups."""
+    ext = pn.load_extracts(raw_dir)
+    series_map = pn.select_locations(ext["pickups"], ext["locations"], months=12, min_vehicles=300)
+    ob_clean = pn.clean_orderbook(ext["orderbook"])
+    panel = pn.build_weekly_panel(ext, series_map, start="2015-01-05")
+    panel["split"] = pn.time_split(panel)
+    return {"ext": ext, "series_map": series_map, "ob_clean": ob_clean, "panel": panel,
+            "groups": bl.series_groups(panel)}
+
+
 def run(raw_dir, out_dir, extract_date=None) -> dict:
     """extract_date defaults to the latest submit_day in the order book (the day the extract was taken)."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    ext = pn.load_extracts(raw_dir)
+    inp = build_inputs(raw_dir)
+    ext, series_map, ob_clean, panel, groups = (inp[k] for k in (
+        "ext", "series_map", "ob_clean", "panel", "groups"))
     if extract_date is None:
         extract_date = ext["orderbook"]["submit_day"].max()
     audit = quality.audit(ext, extract_date)
     write_quality(audit, out)
 
-    series_map = pn.select_locations(ext["pickups"], ext["locations"], months=12, min_vehicles=300)
-    ob_clean = pn.clean_orderbook(ext["orderbook"])
-    panel = pn.build_weekly_panel(ext, series_map, start="2015-01-05")
-    panel["split"] = pn.time_split(panel)
     cleaning = cleaning_table(ext["orderbook"], ob_clean)
     cleaning.to_csv(out / "orderbook_cleaning.csv", index=False)
 
-    groups = bl.series_groups(panel)
     split_table(panel, groups).to_csv(out / "split.csv", index=False)
 
     val_weeks = sorted(panel.loc[panel["split"] == "validation", "week_start"].unique())

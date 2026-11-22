@@ -1,4 +1,4 @@
-.PHONY: data lab train predict test lint t2
+.PHONY: data lab train predict test lint t2 t3
 
 data:
 	uv run python sql/extract_08.py
@@ -14,6 +14,9 @@ predict:
 
 test:
 	uv run pytest -q
+
+t3:
+	PYTHONPATH=src .venv/bin/python -m dm.t3
 
 t2:
 	PYTHONPATH=src .venv/bin/python -m dm.t2
