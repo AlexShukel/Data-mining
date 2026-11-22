@@ -203,3 +203,17 @@ def test_relative_mae_nan_when_reference_zero():
                        "mae": [0.0, 2.0]})
     rel = bl.relative_mae(sc)
     assert rel["mae_rel"].isna().all()
+
+
+def test_relative_mae_extra_grouping_column_keeps_rows_and_values():
+    rows = []
+    for split, ref_mae in [("val", 2.0), ("test", 4.0)]:
+        for h in (1, 2):
+            rows.append({"rule": "seasonal_naive", "group": "hub", "split": split, "h": h, "mae": ref_mae + h})
+            rows.append({"rule": "recent_mean", "group": "hub", "split": split, "h": h, "mae": 3.0})
+    sc = pd.DataFrame(rows)
+    rel = bl.relative_mae(sc)
+    assert len(rel) == len(sc)
+    for _, r in rel.iterrows():
+        ref = sc[(sc.rule == "seasonal_naive") & (sc.split == r["split"]) & (sc.h == r["h"])]["mae"].iloc[0]
+        assert r["mae_rel"] == pytest.approx(r["mae"] / ref)

@@ -112,9 +112,11 @@ def evaluate(panel: pd.DataFrame, orderbook_clean: pd.DataFrame, series_map: pd.
 
 
 def relative_mae(scores: pd.DataFrame, reference: str = "seasonal_naive") -> pd.DataFrame:
-    """Add mae_rel = MAE / MAE of the reference rule in the same group and horizon (NaN if that is 0)."""
-    keys = [c for c in ("group", "h") if c in scores.columns]
+    """Add mae_rel = MAE / MAE of the reference rule for the same values of every other key column (NaN if that is 0)."""
+    metrics = {"n", "n_dropped", "mae", "wape", "mae_trucks", "bias"}
+    keys = [c for c in scores.columns if c != "rule" and c not in metrics]
     ref = scores.loc[scores["rule"] == reference, keys + ["mae"]].rename(columns={"mae": "_ref_mae"})
-    out = scores.merge(ref, how="left", on=keys) if keys else scores.assign(_ref_mae=ref["mae"].iloc[0])
+    out = (scores.merge(ref, how="left", on=keys, validate="many_to_one") if keys
+           else scores.assign(_ref_mae=ref["mae"].iloc[0]))
     out["mae_rel"] = (out["mae"] / out["_ref_mae"]).where(out["_ref_mae"] > 0)
     return out.drop(columns="_ref_mae")
