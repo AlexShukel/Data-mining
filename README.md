@@ -51,7 +51,7 @@ Open the notebooks in this order. Each one starts with what it shows and ends wi
 
 | Step | Notebook | Modules | Regenerates | Report |
 |---|---|---|---|---|
-| 00 | `notebooks/00_initial_reading.ipynb` first reading of the four extracts | `panel` | notebook only | [T1](https://github.com/AlexShukel/Data-mining-T1-Dataset-selection) |
+| 00 | `notebooks/00_initial_reading.ipynb` first reading of the four extracts | `panel`, `viz` | notebook only | [T1](https://github.com/AlexShukel/Data-mining-T1-Dataset-selection) |
 | 01 | `notebooks/01_eda_panel.ipynb` first look at the weekly panel | `panel`, `viz` | notebook only | [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) |
 | 02 | `notebooks/02_quality_split_baselines.ipynb` quality audit, series, split, baselines | `quality`, `panel`, `baselines`, `t2` | `make t2` writes `report/t2/` | [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) |
 | 03 | `notebooks/03_eda.ipynb` distribution, level, autocorrelation, seasonality, holidays, outliers | `eda`, `features`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
