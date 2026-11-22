@@ -137,7 +137,7 @@ def fig_autocorrelation(ac: pd.DataFrame, path: Path) -> None:
 
 def fig_relevance(rel: pd.DataFrame, path: Path, top: int = 10) -> None:
     viz.use_style()
-    pooled = rel[rel["h"] == "all"]
+    pooled = rel[(rel["h"] == "all") & (rel["feature"] != "h")]
     groups = [g for g in GROUPS if g in set(pooled["group"])]
     fig, axes = plt.subplots(len(groups), 1, figsize=(7, 2.6 * len(groups)), squeeze=False)
     for ax, g in zip(axes[:, 0], groups):
@@ -155,11 +155,12 @@ def _flat(prefix: str, df: pd.DataFrame, cols, key="group") -> dict:
     return {f"{prefix}_{_key(r[key])}_{c}": r[c] for _, r in df.iterrows() for c in cols}
 
 
-def build_numbers(features, panel, tables, unknown) -> dict:
+def build_numbers(features, tables, unknown) -> dict:
     n: dict = {"n_inputs": len(ft.FEATURES), "feature_rows_total": len(features),
                "feature_rows_with_nan_input": int(features[ft.FEATURES].isna().any(axis=1).sum())}
     for s in SPLITS:
-        n[f"feature_rows_{s}"] = int((features["split"] == s).sum())
+        if (features["split"] == s).any():
+            n[f"feature_rows_{s}"] = int((features["split"] == s).sum())
     n.update(_flat("distribution", tables["distribution"],
                    ["rows", "zero_share", "median", "q1", "q3", "mean", "max", "skew", "skew_log"]))
     for r in tables["level_by_split"].itertuples():
@@ -182,7 +183,7 @@ def build_numbers(features, panel, tables, unknown) -> dict:
         n[f"backhaul_{_key(g)}_best_median_r"] = best["median_r"]
         n[f"backhaul_{_key(g)}_series"] = int(best["series"])
     rel = tables["feature_relevance"]
-    pooled = rel[rel["h"] == "all"]
+    pooled = rel[(rel["h"] == "all") & (rel["feature"] != "h")]  # `h` is constant within a horizon
     for g in [*GROUPS, "all"]:
         d = pooled[pooled["group"] == g].dropna(subset=["mi"]).nlargest(5, "mi")
         for i, r in enumerate(d.itertuples(), 1):
@@ -233,13 +234,13 @@ def run(raw_dir, out_dir, processed_dir) -> dict:
     fig_relevance(tables["feature_relevance"], out / "fig_relevance.pdf")
 
     unknown = ft.unknown_holiday_countries(features["country"].dropna().unique())
-    numbers = build_numbers(features, panel, tables, unknown)
+    numbers = build_numbers(features, tables, unknown)
     (out / "numbers.json").write_text(json.dumps(numbers, indent=2, ensure_ascii=False) + "\n")
     return numbers
 
 
 def print_summary(n: dict) -> None:
-    per_split = ", ".join(f"{s} {n[f'feature_rows_{s}']}" for s in SPLITS)
+    per_split = ", ".join(f"{s} {n[f'feature_rows_{s}']}" for s in SPLITS if f'feature_rows_{s}' in n)
     print(f"feature table: {n['feature_rows_total']} rows ({per_split}),"
           f" {n['n_inputs']} inputs, {n['feature_rows_with_nan_input']} rows with a NaN input")
     for g in GROUPS:

@@ -165,6 +165,22 @@ def test_feature_relevance():
     assert {1, 2} <= set(hub["h"])
 
 
+def test_feature_relevance_pooled_is_mean_over_horizons():
+    rng = np.random.default_rng(1)
+    m = 100  # target weeks; `dup` and y are the same for every h, so stacking would duplicate each point
+    y, dup = rng.normal(size=m), rng.normal(size=m)
+    f = pd.concat([pd.DataFrame({"series_id": "a", "split": "train", "group": "hub", "y": y, "h": h,
+                                 "holiday_days": 0, "dup": dup}) for h in (1, 2, 3, 4)], ignore_index=True)
+    stacked = eda._mi(f["dup"], f["y"])
+    assert stacked > 0.3  # what the old pooled computation returned for an unrelated input
+    out = eda.feature_relevance(f, ["dup"])
+    hub = out[out["group"] == "hub"]
+    per_h, pooled = hub[hub["h"] != "all"], hub[hub["h"] == "all"].iloc[0]
+    assert pooled["mi"] == pytest.approx(per_h["mi"].mean()) and pooled["mi"] < 0.15
+    assert pooled["spearman"] == pytest.approx(per_h["spearman"].mean())
+    assert pooled["n"] == per_h["n"].sum() == 4 * m
+
+
 def test_feature_relevance_tiny_sample_does_not_raise():
     f = _features(n=4)
     out = eda.feature_relevance(f, ["same"])

@@ -189,17 +189,30 @@ def _mi(x: pd.Series, y: pd.Series, n_neighbors: int = 5) -> float:
 
 
 def feature_relevance(features: pd.DataFrame, feature_names, target: str = "y") -> pd.DataFrame:
-    """Per group and `all`, per h and pooled over h (`h` = "all"), per feature, on analysis rows without NaN
-    in the feature: Spearman correlation and mutual information with the target, and n."""
+    """Per group and `all`, per feature, on analysis rows without NaN in the feature: Spearman correlation
+    and mutual information with the target, and n, for each h and pooled (`h` = "all").
+
+    The pooled row is the mean over the horizons of the per-horizon scores (NaN-skipping, NaN if all are
+    NaN) with n summed. No score is computed on stacked horizons: inputs that do not change with h would
+    be duplicated points there, which inflates a nearest-neighbour MI estimate."""
     rows = []
     for name, d in _with_all(_analysis(features)):
-        parts = [(int(h), g) for h, g in d.groupby("h", sort=True)] + [("all", d)]
-        for h, g in parts:
+        per_h = []
+        for h, g in d.groupby("h", sort=True):
             for f in feature_names:
                 ok = g[f].notna() & g[target].notna()
                 x, y = g.loc[ok, f], g.loc[ok, target]
-                rows.append({"group": name, "h": h, "feature": f, "spearman": _spearman(x, y),
-                             "mi": _mi(x, y), "n": int(ok.sum())})
+                per_h.append({"group": name, "h": int(h), "feature": f, "spearman": _spearman(x, y),
+                              "mi": _mi(x, y), "n": int(ok.sum())})
+        rows += per_h
+        if per_h:
+            ph = pd.DataFrame(per_h)
+            for f in feature_names:
+                r = ph[ph["feature"] == f]
+                rows.append({"group": name, "h": "all", "feature": f,
+                             "spearman": r["spearman"].mean() if r["spearman"].notna().any() else np.nan,
+                             "mi": r["mi"].mean() if r["mi"].notna().any() else np.nan,
+                             "n": int(r["n"].sum())})
     return pd.DataFrame(rows, columns=["group", "h", "feature", "spearman", "mi", "n"])
 
 
