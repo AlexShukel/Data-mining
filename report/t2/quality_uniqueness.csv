@@ -1,0 +1,5 @@
+extract,rows,duplicate_keys,duplicate_rows
+pickups,13698,0,0
+deliveries,25570,0,0
+orderbook,107209,0,0
+locations,5297,0,0
