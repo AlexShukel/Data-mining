@@ -1,12 +1,15 @@
 """End-to-end test of dm.t2 on a tiny synthetic raw directory (upper-case headers, as SQLcl writes them)."""
 import json
+import sys
 
 import pandas as pd
 import pytest
 
+from dm import baselines as bl
 from dm import t2
 
 CITIES = ["Zzhubtown", "Zzsiteburg", "Zzsmallville"]
+VAL_WEEKS = 52  # validation = ISO weeks 2025-01 .. 2025-52
 FILES = ["quality_completeness.csv", "quality_uniqueness.csv", "quality_validity.csv",
          "quality_referential.csv", "quality_timeliness.csv", "quality_plan_fallback.csv",
          "orderbook_cleaning.csv", "split.csv", "baselines_by_group_h.csv", "baselines_by_group.csv",
@@ -77,10 +80,37 @@ def test_split_table(out):
     assert v["first_week"] == "2025-01" and v["last_week"] == "2025-52"
 
 
+def test_only_validation_weeks_are_scored(out):
+    s = pd.read_csv(out / "split.csv")
+    val = s[s.split == "validation"].set_index("group")
+    assert (val["weeks"] == VAL_WEEKS).all()
+    b = pd.read_csv(out / "baselines_by_group.csv")
+    assert len(b) == len(t2.RULES) * len(t2.GROUPS)
+    assert set(b["rule"]) == set(t2.RULES) and set(b["group"]) == set(t2.GROUPS)
+    for r in b.itertuples():
+        assert r.n == VAL_WEEKS * len(bl.HORIZONS) * val.loc[r.group, "series"], (r.rule, r.group)
+        assert r.n_dropped == 0, (r.rule, r.group)
+
+
 def test_series_labels_are_anonymous(out):
-    b = pd.read_csv(out / "baselines_by_series.csv")
-    assert set(b["series"]) == {"Hub A", "Site B", "DE:other"} or set(b["series"]) >= {"Hub A"}
+    b = pd.read_csv(out / "baselines_by_series.csv", dtype=str)
+    labels = set(b["series"])
+    assert labels == {"Hub A", "Site B", "PL:other"}  # location 3 (PL) is too small for its own series
+    assert not labels & {"1", "2", "3"}  # the synthetic loc_ids
+    assert not any(s.strip().isdigit() for s in labels)
     assert "loc_id" not in b.columns and "series_id" not in b.columns
+
+
+def test_extract_date_defaults_to_latest_submit_day(out, tmp_path, monkeypatch):
+    assert json.loads((out / "numbers.json").read_text())["extract_date"] == "2026-09-01"  # given explicitly
+    raw, out2 = tmp_path / "raw", tmp_path / "out"
+    raw.mkdir()
+    write_raw(raw)
+    monkeypatch.setattr(sys, "argv", ["dm.t2", "--raw", str(raw), "--out", str(out2)])
+    t2.main()
+    latest = pd.to_datetime(pd.read_csv(raw / "orderbook_day.csv")["SUBMIT_DAY"]).max()
+    assert str(latest.date()) == "2026-08-27"  # last hub day 2026-08-30 minus three days
+    assert json.loads((out2 / "numbers.json").read_text())["extract_date"] == "2026-08-27"
 
 
 def test_no_city_in_outputs(out):

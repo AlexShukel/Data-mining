@@ -127,6 +127,29 @@ def test_no_leakage_vehicles_after_origin_do_not_change_forecasts():
         assert not np.allclose(a["actual"], b["actual"])  # the perturbation did reach the actuals
 
 
+def test_orderbook_cutoff_is_end_of_origin_week_for_longer_horizons():
+    p, sm = make_panel(), make_series_map()
+    origin = WEEKS[57]
+    target = origin + pd.Timedelta(weeks=2)
+    ob = pd.DataFrame({
+        "loc_id": [1, 1],
+        "pickup_day": [target + pd.Timedelta(days=1), target + pd.Timedelta(days=2)],
+        # early: Saturday before the h=2 origin week; late: Tuesday of the week after it (origin + 8 days)
+        "submit_day": [origin - pd.Timedelta(days=2), origin + pd.Timedelta(days=8)],
+        "vehicles_requested": [5, 7],
+        "requests": [1, 1],
+    })
+    df = bl.origins_targets(p, [target])
+    df = df[df["series_id"] == "1"].reset_index(drop=True)
+    assert df.set_index("h")["origin_week"].to_dict() == {h: target - pd.Timedelta(weeks=h) for h in bl.HORIZONS}
+    for monday in (False, True):
+        got = bl.order_book(p, ob, sm, df, include_origin_monday=monday).set_index("h")["forecast"]
+        assert got[2] == 5, monday   # submitted after the h=2 origin week (and its Monday): not known yet
+        assert got[1] == 5 + 7, monday  # same target from the next origin: now known
+        assert got[3] == 5, monday   # early request falls inside the h=3 origin week
+        assert got[4] == 0, monday   # both requests come after the h=4 origin week
+
+
 def test_submit_day_moved_to_monday_leaves_order_book_but_not_monday_variant():
     p, sm = make_panel(), make_series_map()
     origin, target = WEEKS[58], WEEKS[59]
