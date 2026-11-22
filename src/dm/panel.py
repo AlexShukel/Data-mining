@@ -73,7 +73,7 @@ def to_weeks(df: pd.DataFrame, date_col: str, value_cols: list[str], series_map:
     """Daily rows -> (series_id, week_start) sums. week_start = Monday of the ISO week."""
     d = df.merge(series_map[["loc_id", "series_id"]], on="loc_id", how="left")
     d["series_id"] = d["series_id"].fillna("unmapped")
-    d["week_start"] = d[date_col] - pd.to_timedelta(d[date_col].dt.weekday, unit="D")
+    d["week_start"] = d[date_col] - pd.to_timedelta(d[date_col].dt.day_of_week, unit="D")
     return d.groupby(["series_id", "week_start"], as_index=False)[value_cols].sum()
 
 
@@ -168,7 +168,7 @@ def orderbook_coverage(orderbook: pd.DataFrame, series_map: pd.DataFrame, panel:
     was submitted at least h days before the week's Monday, next to what was actually picked up.
     h = 0 means "known on the Monday morning of the target week". coverage = known / actual."""
     ob = orderbook.merge(series_map[["loc_id", "series_id"]], on="loc_id", how="left").dropna(subset=["series_id"])
-    ob["week_start"] = ob["pickup_day"] - pd.to_timedelta(ob["pickup_day"].dt.weekday, unit="D")
+    ob["week_start"] = ob["pickup_day"] - pd.to_timedelta(ob["pickup_day"].dt.day_of_week, unit="D")
     ob = ob[ob["week_start"] >= since]
     actual = panel[["series_id", "week_start", "vehicles", "kind"]]
     out = []
