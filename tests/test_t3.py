@@ -13,7 +13,8 @@ from dm import t3
 CSVS = ["feature_list", "distribution", "level_by_split", "autocorrelation", "seasonal_index",
         "holiday_effect", "outliers", "backhaul_summary", "backhaul_by_series", "feature_relevance",
         "redundant_pairs", "feature_table_size", "autocorrelation_validation",
-        "relevance_within_series", "relevance_noise_floor", "holiday_effect_validation"]
+        "relevance_within_series", "relevance_noise_floor", "relevance_noise_floor_h1",
+        "holiday_effect_validation"]
 FIGS = ["fig_distribution", "fig_seasonality", "fig_autocorrelation", "fig_relevance"]
 
 

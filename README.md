@@ -1,4 +1,4 @@
-# Data Mining — course project (VU MIF, 2026)
+# Data Mining course project (VU MIF, 2026)
 
 Solo project for the *Data Mining* course (Dr. Vytautas Paura). Follows CRISP-DM.
 
@@ -58,7 +58,7 @@ Open the notebooks in this order. Each one starts with what it shows and ends wi
 | 04 | `notebooks/04_features.ipynb` feature table, what is known at the origin, relevance, redundancy, inputs kept | `features`, `eda`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
 
 - `make notebooks` runs notebooks 02 to 04 in place (venv kernel) and then `scripts/check_notebooks.py`, which fails if an output shows a city name, a location id, a warning or a local path. Locations appear only as `Hub A`, `Site C`, ...
-- Notebooks 00 and 01 are not rerun by make.
+- Notebooks 00 and 01 are not rerun by make; their saved outputs are from the development copy of 2026-10-13.
 
 Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).
 

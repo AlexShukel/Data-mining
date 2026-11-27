@@ -276,6 +276,20 @@ def test_relevance_noise_floor():
     assert (out["n_shuffles"] == 5).all() and (out["feature"] == "copy").all()
 
 
+def test_relevance_noise_floor_selected_horizons():
+    f = _two_levels()
+    f["copy"] = f["y"]
+    kw = dict(n_shuffles=5, random_state=3)
+    every = eda.relevance_noise_floor(f, "copy", **kw)
+    pd.testing.assert_frame_equal(eda.relevance_noise_floor(f, "copy", horizons=None, **kw), every)
+    one = eda.relevance_noise_floor(f, "copy", horizons=[1], **kw)
+    # the same as scoring a table that only has the h == 1 rows, so the seeds give the same shuffles
+    pd.testing.assert_frame_equal(one, eda.relevance_noise_floor(f[f["h"] == 1], "copy", **kw))
+    assert not one.equals(every)
+    both = eda.relevance_noise_floor(f, "copy", horizons=[1, 2], **kw)
+    pd.testing.assert_frame_equal(both, every)
+
+
 def test_feature_relevance_tiny_sample_does_not_raise():
     f = _features(n=4)
     out = eda.feature_relevance(f, ["same"])

@@ -211,7 +211,8 @@ def build_numbers(features, tables, unknown) -> dict:
 def supporting_numbers(tables) -> dict:
     """Flat keys of the statistics that separate week-to-week information from level differences:
     autocorrelation inside the validation year, within-series rank correlation (top five per group
-    and selected inputs), the shuffled-input noise floor of the MI, holiday effect in 2025 only."""
+    and selected inputs), the shuffled-input noise floor of the MI (mean over the horizons, and at
+    h = 1 alone for one-week scores), holiday effect in 2025 only."""
     n: dict = {}
     for r in tables["autocorrelation_validation"].itertuples():
         if r.lag in AC_VALIDATION_LAGS:
@@ -231,6 +232,7 @@ def supporting_numbers(tables) -> dict:
     n["noise_floor_feature"] = NOISE_FLOOR_INPUT
     n["noise_floor_n_shuffles"] = int(nf["n_shuffles"].iloc[0]) if len(nf) else 0
     n.update(_flat("noise_floor", nf, ["mean_mi", "max_mi"]))
+    n.update(_flat("noise_floor_h1", tables["relevance_noise_floor_h1"], ["mean_mi", "max_mi"]))
     n.update(_flat("holiday_effect_validation", tables["holiday_effect_validation"],
                    [f"{a}_{k}" for a in ("mean_y", "n") for k in ("0", "1", "2plus")]))
     return n
@@ -260,6 +262,8 @@ def run(raw_dir, out_dir, processed_dir) -> dict:
         "autocorrelation_validation": eda.autocorrelation(panel, period="validation"),
         "relevance_within_series": eda.within_series_relevance(features, ft.FEATURES),
         "relevance_noise_floor": eda.relevance_noise_floor(features, NOISE_FLOOR_INPUT),
+        "relevance_noise_floor_h1": eda.relevance_noise_floor(features, NOISE_FLOOR_INPUT,
+                                                              horizons=[1]),
         "holiday_effect_validation": eda.holiday_effect(features, splits=("validation",))}
     for name, df in tables.items():
         df.round(4).to_csv(out / f"{name}.csv", index=False)

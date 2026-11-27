@@ -38,4 +38,4 @@ pip install oracledb python-dotenv   # thin mode, no Oracle client
 python3 sql/extract_08.py     # writes data/raw/*.csv
 ```
 
-Runs so far (all on DEV) are logged in `out/extract_run.md`; the latest is 2026-10-13. The final run against PROD is planned in task 2.
+Runs are logged in `out/extract_run.md`. The development runs (2026-10-06, 2026-10-13) used `extract_08.py`; the production run of 2026-11-27, which notebooks 02 to 04 and the task 3 report use, ran the same four statements by hand in a SQL client (see the log).

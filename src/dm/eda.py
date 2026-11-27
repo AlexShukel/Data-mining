@@ -2,8 +2,8 @@
 
 `panel` is the weekly panel with `split` (history/train/validation/test) and `group` columns added. The
 analysis period is the rows with split train or validation; the test period is used by no statistic here
-except the row counts of `level_by_split`. The feature table has one row per (series_id, target_week, h)
-with `split`, `group`, `y`, `h`, `holiday_days` and numeric input columns."""
+except the summary of `level_by_split`. The feature table has one row per (series_id,
+target_week, h) with `split`, `group`, `y`, `h`, `holiday_days` and numeric input columns."""
 from __future__ import annotations
 
 import numpy as np
@@ -61,8 +61,8 @@ def distribution_summary(panel: pd.DataFrame) -> pd.DataFrame:
 
 
 def level_by_split(panel: pd.DataFrame) -> pd.DataFrame:
-    """Per group and split (train, validation, test): series-weeks, mean vehicles, zero share. Counts and
-    means only: the one place where test rows are summarised."""
+    """Per group and split (train, validation, test): series-weeks, mean vehicles, zero share.
+    Counts, means and zero shares only: the one place where test rows are summarised."""
     d = panel[panel["split"].isin([*ANALYSIS, "test"])]
     g = d.groupby(["group", "split"])["vehicles"]
     out = pd.DataFrame({"series_weeks": g.size(), "mean_vehicles": g.mean(),
@@ -270,15 +270,21 @@ def within_series_relevance(features: pd.DataFrame, feature_names,
 
 
 def relevance_noise_floor(features: pd.DataFrame, feature_name: str, n_shuffles: int = 20,
-                          random_state: int = 0, target: str = "y") -> pd.DataFrame:
+                          random_state: int = 0, target: str = "y", horizons=None) -> pd.DataFrame:
     """Per group and `all`: the mutual information a feature with no link to the target gets.
 
     On the analysis rows without NaN in the feature, the feature values are shuffled inside the
     group (separately at each horizon, so every horizon keeps its own values) and the MI with the
     target is computed as in `feature_relevance` (per horizon, then the mean over the horizons).
     This is repeated `n_shuffles` times; shuffle k uses the seed (random_state, k). `mean_mi` and
-    `max_mi` summarise the shuffles: a real score at or below them shows no detectable link."""
+    `max_mi` summarise the shuffles: a real score at or below them shows no detectable link.
+
+    `horizons` (default: all) keeps only the rows with these values of `h`. With one horizon the
+    result is the reference for a score of that horizon alone, which scatters more than the mean
+    over four."""
     d = _analysis(features)
+    if horizons is not None:
+        d = d[d["h"].isin(horizons)]
     d = d[d[feature_name].notna() & d[target].notna()]
     rows = []
     for name, g in _with_all(d):
