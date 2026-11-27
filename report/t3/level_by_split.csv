@@ -1,10 +1,10 @@
 group,split,series_weeks,mean_vehicles,zero_share
-campaign site,train,730,7.5027,0.7219
-campaign site,validation,520,16.9135,0.675
-campaign site,test,350,43.0057,0.5771
-country aggregate,train,1314,16.0289,0.6583
-country aggregate,validation,936,1.9124,0.8622
-country aggregate,test,630,1.1492,0.8952
+campaign site,train,1022,6.5245,0.7319
+campaign site,validation,728,12.1209,0.7624
+campaign site,test,658,37.6748,0.6094
+country aggregate,train,1314,15.1225,0.7009
+country aggregate,validation,936,1.8814,0.8622
+country aggregate,test,846,1.5142,0.8853
 hub,train,146,8.9658,0.4315
 hub,validation,104,137.8462,0.0481
-hub,test,70,84.2714,0.0571
+hub,test,94,108.8723,0.0426

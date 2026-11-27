@@ -77,9 +77,17 @@ def to_weeks(df: pd.DataFrame, date_col: str, value_cols: list[str], series_map:
     return d.groupby(["series_id", "week_start"], as_index=False)[value_cols].sum()
 
 
+def last_complete_week(last_day) -> pd.Timestamp:
+    """Monday of the latest ISO week whose Sunday is on or before `last_day`."""
+    d = pd.Timestamp(last_day).normalize()
+    monday = d - pd.Timedelta(days=d.weekday())
+    return monday if d.weekday() == 6 else monday - pd.Timedelta(days=7)
+
+
 def build_weekly_panel(ext: dict[str, pd.DataFrame], series_map: pd.DataFrame,
                        start="2015-01-05", end=None) -> pd.DataFrame:
-    """Full series x week grid with zeros where nothing happened."""
+    """Full series x week grid with zeros where nothing happened. Without `end` the grid stops at the week of
+    the last pickup, which may be incomplete; pass `last_complete_week(last_day)` to stop at a full week."""
     p = to_weeks(ext["pickups"], "day", ["vehicles", "truck_trips"], series_map)
     dlv = to_weeks(ext["deliveries"], "day", ["vehicles"], series_map).rename(columns={"vehicles": "deliveries"})
     end = pd.Timestamp(end) if end else p["week_start"].max()

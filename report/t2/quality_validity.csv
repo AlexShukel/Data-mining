@@ -1,19 +1,19 @@
 extract,rule,violations,rows
-pickups,vehicles >= 1,0,13698
-pickups,0 <= vehicles_plan_fallback <= vehicles,0,13698
-pickups,1 <= truck_trips <= vehicles,872,13698
-pickups,0 <= domestic_vehicles <= vehicles,0,13698
-pickups,distinct_dest_countries <= distinct_destinations,0,13698
-pickups,day within 2015-01-01 and extract date,0,13698
-deliveries,vehicles >= 1,0,25570
-deliveries,0 <= vehicles_plan_fallback <= vehicles,0,25570
-deliveries,1 <= truck_trips <= vehicles,1086,25570
-deliveries,day within 2015-01-01 and extract date,0,25570
-orderbook,requests >= 1,0,107209
-orderbook,vehicles_requested >= 1,17,107209
-orderbook,0 <= vehicles_ordered <= vehicles_requested,3,107209
-orderbook,submit_day <= pickup_day,883,107209
-orderbook,lead time <= 180 days,3,107209
-orderbook,vehicles_requested / requests <= 120,990,107209
-locations,"lat in [-90, 90] and lon in [-180, 180]",0,5297
-locations,loc_country is a two-letter upper-case code,0,5297
+pickups,vehicles >= 1,0,14352
+pickups,0 <= vehicles_plan_fallback <= vehicles,0,14352
+pickups,1 <= truck_trips <= vehicles,872,14352
+pickups,0 <= domestic_vehicles <= vehicles,0,14352
+pickups,distinct_dest_countries <= distinct_destinations,0,14352
+pickups,day within 2015-01-01 and extract date,0,14352
+deliveries,vehicles >= 1,0,26923
+deliveries,0 <= vehicles_plan_fallback <= vehicles,0,26923
+deliveries,1 <= truck_trips <= vehicles,1086,26923
+deliveries,day within 2015-01-01 and extract date,0,26923
+orderbook,requests >= 1,0,111565
+orderbook,vehicles_requested >= 1,18,111565
+orderbook,0 <= vehicles_ordered <= vehicles_requested,4,111565
+orderbook,submit_day <= pickup_day,922,111565
+orderbook,lead time <= 180 days,4,111565
+orderbook,vehicles_requested / requests <= 120,1018,111565
+locations,"lat in [-90, 90] and lon in [-180, 180]",0,5320
+locations,loc_country is a two-letter upper-case code,0,5320

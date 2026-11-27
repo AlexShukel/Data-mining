@@ -208,11 +208,13 @@ def build_numbers(ext, audit, cleaning, series_map, panel, groups, tables, last_
 
 
 def build_inputs(raw_dir) -> dict:
-    """Extracts, selected series, cleaned order book, weekly panel (with `split`) and series groups."""
+    """Extracts, selected series, cleaned order book, weekly panel (with `split`) and series groups.
+    The panel ends at the last complete ISO week of the pickup data (its Sunday is not after the last pickup day)."""
     ext = pn.load_extracts(raw_dir)
     series_map = pn.select_locations(ext["pickups"], ext["locations"], months=12, min_vehicles=300)
     ob_clean = pn.clean_orderbook(ext["orderbook"])
-    panel = pn.build_weekly_panel(ext, series_map, start="2015-01-05")
+    panel = pn.build_weekly_panel(ext, series_map, start="2015-01-05",
+                                end=pn.last_complete_week(ext["pickups"]["day"].max()))
     panel["split"] = pn.time_split(panel)
     return {"ext": ext, "series_map": series_map, "ob_clean": ob_clean, "panel": panel,
             "groups": bl.series_groups(panel)}

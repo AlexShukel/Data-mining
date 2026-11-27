@@ -1,6 +1,6 @@
 group,lag,median_r,series
-campaign site,0,0.0945,2
-campaign site,1,0.0237,2
-campaign site,2,-0.0019,2
-campaign site,3,0.1733,2
-campaign site,4,0.0707,2
+campaign site,0,0.0618,3
+campaign site,1,0.0011,3
+campaign site,2,-0.0854,3
+campaign site,3,-0.0847,3
+campaign site,4,-0.0959,3

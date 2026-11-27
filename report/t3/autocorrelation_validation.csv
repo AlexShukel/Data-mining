@@ -1,9 +1,9 @@
 group,lag,median_r,series
-campaign site,1,0.1929,10
-campaign site,2,0.0091,10
-campaign site,3,0.0171,10
-campaign site,4,-0.0235,10
-campaign site,8,-0.007,10
+campaign site,1,0.1914,11
+campaign site,2,0.0386,11
+campaign site,3,0.055,11
+campaign site,4,-0.0213,11
+campaign site,8,-0.0233,11
 campaign site,13,-0.0364,10
 campaign site,26,-0.0627,7
 country aggregate,1,0.2194,12
