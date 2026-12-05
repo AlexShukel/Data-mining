@@ -1,13 +1,19 @@
 split,group,inside,below,above,width,pinball,n,rule
-test,campaign site,0.8286,0.0011,0.1702,49.6247,12.6847,2632,quantile_trees
-test,country aggregate,0.9589,0.0,0.0411,5.7,0.6153,3384,quantile_trees
-test,hub,0.7952,0.0,0.2048,173.7889,28.9085,376,quantile_trees
-validation,campaign site,0.9052,0.0,0.0948,19.9932,4.2525,2912,quantile_trees
-validation,country aggregate,0.9637,0.0,0.0363,7.0653,0.7685,3744,quantile_trees
-validation,hub,0.6298,0.012,0.3582,150.9992,39.5531,416,quantile_trees
-test,campaign site,0.7952,0.0308,0.174,64.2215,12.4745,2632,last_13_weeks
-test,country aggregate,0.94,0.0044,0.0556,3.7797,0.5987,3384,last_13_weeks
-test,hub,0.6463,0.1277,0.2261,180.3814,24.0804,376,last_13_weeks
-validation,campaign site,0.8795,0.0285,0.092,25.8361,4.9839,2912,last_13_weeks
-validation,country aggregate,0.9364,0.016,0.0475,7.6495,1.064,3744,last_13_weeks
-validation,hub,0.5962,0.1562,0.2476,175.4428,34.971,416,last_13_weeks
+test,campaign site,0.7489,0.0733,0.1778,45.864,12.4171,2632,model_errors
+test,country aggregate,0.9181,0.0378,0.044,4.8715,0.7157,3384,model_errors
+test,hub,0.6809,0.117,0.2021,174.1862,23.7474,376,model_errors
+validation,campaign site,0.8644,0.0419,0.0938,21.1775,4.0748,2912,model_errors
+validation,country aggregate,0.9452,0.0144,0.0403,6.5646,0.8595,3744,model_errors
+validation,hub,0.6442,0.0601,0.2957,190.3197,33.3884,416,model_errors
+test,campaign site,0.8309,0.0011,0.1679,50.2869,12.6715,2632,quantile_trees
+test,country aggregate,0.9634,0.0,0.0366,6.4965,0.6321,3384,quantile_trees
+test,hub,0.7952,0.0,0.2048,174.2899,28.8902,376,quantile_trees
+validation,campaign site,0.9087,0.0,0.0913,20.6617,4.256,2912,quantile_trees
+validation,country aggregate,0.969,0.0,0.031,7.7978,0.7861,3744,quantile_trees
+validation,hub,0.6322,0.012,0.3558,151.5938,39.5095,416,quantile_trees
+test,campaign site,0.8043,0.0247,0.171,64.5437,12.4621,2632,last_13_weeks
+test,country aggregate,0.9483,0.0018,0.0499,3.8836,0.5986,3384,last_13_weeks
+test,hub,0.6516,0.1223,0.2261,181.1622,24.0582,376,last_13_weeks
+validation,campaign site,0.8877,0.023,0.0893,26.0738,4.9778,2912,last_13_weeks
+validation,country aggregate,0.9463,0.0101,0.0435,7.7986,1.0636,3744,last_13_weeks
+validation,hub,0.5962,0.1562,0.2476,176.1683,34.9412,416,last_13_weeks

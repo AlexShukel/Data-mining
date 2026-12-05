@@ -45,7 +45,9 @@ QUIET_2025 = 0.6  # a campaign site with at most this many vehicles a week in 20
 
 
 def make(family: str, inputs, params: dict):
-    """A factory of unfitted models of `family` ('two_part', 'gbt_count' and 'quantile' take the tree settings)."""
+    """A factory of unfitted models of `family` ('two_part', 'gbt_count', 'interval' and 'quantile' take the tree settings)."""
+    if family == "interval":
+        return lambda: md.ResidualInterval(md.CountGBT(inputs=inputs, **params))
     cls = {"ridge": md.RidgeModel, "gbt": md.GBTModel, "nn": md.NNModel, "two_part": md.TwoPartModel,
            "quantile": md.QuantileGBT, "gbt_count": md.CountGBT}[family]
     return lambda: cls(inputs=inputs, **params)
@@ -87,6 +89,11 @@ def tune(features: pd.DataFrame, family: str, inputs, bar: pd.Series, jobs: int)
 
 def chosen_params(family: str, table: pd.DataFrame) -> dict:
     return GRIDS[family][int(table["criterion"].idxmin())]
+
+
+def whole_vehicles(df: pd.DataFrame) -> pd.DataFrame:
+    """Pickups are whole vehicles: the low value is rounded down and the high value up."""
+    return df.assign(q10=np.floor(df["q10"]), q90=np.ceil(df["q90"]))
 
 
 def classifier_quality(two_part: pd.DataFrame, threshold: float = 0.5) -> pd.DataFrame:
@@ -260,6 +267,7 @@ def compute(raw_dir, jobs: int = 8) -> dict:
     specs = {"ridge": make("ridge", inputs, chosen["ridge"]), "gbt": make("gbt", inputs, chosen["gbt"]),
              "nn": make("nn", inputs, chosen["nn"]), "two_part": make("two_part", inputs, chosen["gbt"]),
              "gbt_count": make("gbt_count", inputs, chosen["gbt"]),
+             "interval": make("interval", inputs, chosen["gbt"]),
              "quantile": make("quantile", inputs, chosen["gbt"])}
     results = dict(zip(specs, Parallel(n_jobs=min(jobs, len(specs)))(
         delayed(md.walk_forward)(features, mk, EVAL_SPLITS, md.REFIT_EVERY, name == "gbt")
@@ -277,11 +285,13 @@ def compute(raw_dir, jobs: int = 8) -> dict:
                 a = results[m][(results[m]["split"] == split) & (results[m]["group"] == g)]
                 b = reference[g][reference[g]["split"] == split]
                 vs.append(md.bootstrap_mae_diff(a, b).assign(split=split, rule=m, reference=best[g]))
-    quant = results["quantile"]
-    ref_q = md.recent_quantiles(panel, quant[md.KEYS + ["actual"]])
+    quant = whole_vehicles(results["interval"])
+    ref_q = whole_vehicles(md.recent_quantiles(panel, quant[md.KEYS + ["actual"]]).dropna(subset=["q10"]))
     intervals = pd.concat([
-        md.interval_scores(quant, ["split", "group"]).assign(rule="quantile_trees"),
-        md.interval_scores(ref_q.dropna(subset=["q10"]), ["split", "group"]).assign(rule="last_13_weeks")])
+        md.interval_scores(quant, ["split", "group"]).assign(rule="model_errors"),
+        md.interval_scores(whole_vehicles(results["quantile"]), ["split", "group"]).assign(
+            rule="quantile_trees"),
+        md.interval_scores(ref_q, ["split", "group"]).assign(rule="last_13_weeks")])
     hub = preds[(preds["group"] == "hub") & preds["rule"].isin([best["hub"], "gbt"])]
     iso = hub["target_week"].dt.isocalendar()  # quarters of 13 ISO weeks (week 53 goes to Q4)
     hub = hub.assign(quarter=iso["year"].astype(str) + "Q" + (((iso["week"] - 1) // 13).clip(upper=3) + 1).astype(str))

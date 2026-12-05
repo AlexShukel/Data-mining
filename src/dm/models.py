@@ -155,6 +155,33 @@ class QuantileGBT(_TreeInputs):
         return out.assign(forecast=out["q50"] if "q50" in out else np.nan)
 
 
+class ResidualInterval:
+    """Interval around the forecast of `base` (an unfitted model) from the model's own recent errors.
+    After fitting, the error of every training row of the last `window` target weeks is taken on the log
+    scale (actual minus forecast). The 10 %, 50 % and 90 % points of the errors of a series are added to
+    its new forecasts: columns q10, q50, q90 in vehicles, forecast = q50. A series without rows in the
+    window gets the points of all series together."""
+
+    def __init__(self, base, window: int = 52, quantiles=QUANTILES):
+        self.base, self.window, self.quantiles = base, window, tuple(quantiles)
+
+    def fit(self, train: pd.DataFrame) -> "ResidualInterval":
+        self.base.fit(train)
+        recent = train[train["target_week"] > train["target_week"].max() - pd.Timedelta(weeks=self.window)]
+        err = recent["y_log"] - np.log1p(self.base.predict(recent)["forecast"])
+        self.by_series_ = err.groupby(recent["series_id"]).quantile(list(self.quantiles)).unstack()
+        self.pooled_ = err.quantile(list(self.quantiles)).to_numpy()
+        return self
+
+    def predict(self, df: pd.DataFrame) -> pd.DataFrame:
+        log_pred = np.log1p(self.base.predict(df)["forecast"].to_numpy())
+        shift = self.by_series_.reindex(df["series_id"]).to_numpy()
+        shift = np.where(np.isnan(shift), self.pooled_[None, :], shift)
+        out = pd.DataFrame(_to_vehicles(log_pred[:, None] + shift), index=df.index,
+                           columns=[f"q{round(100 * t):02d}" for t in self.quantiles])
+        return out.assign(forecast=out["q50"])
+
+
 class TwoPartModel(_TreeInputs):
     """Two gradient-boosted models: the chance that the week has any pickup (`p_pickup`), and the size of
     a week with a pickup (`size`, fitted on those weeks only). The forecast is `size` when the chance is

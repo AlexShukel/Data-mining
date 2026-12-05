@@ -49,8 +49,10 @@ def test_models_forecast_every_row_without_negatives(features, make):
     assert (pred["actual"] == features.loc[pred.index, "y"]).all()
 
 
-def test_quantiles_do_not_cross(features):
-    pred = md.walk_forward(features, lambda: md.QuantileGBT(max_iter=20), refit_every=10)
+@pytest.mark.parametrize("make", [lambda: md.QuantileGBT(max_iter=20),
+                                  lambda: md.ResidualInterval(md.CountGBT(max_iter=20))])
+def test_quantiles_do_not_cross(features, make):
+    pred = md.walk_forward(features, make, refit_every=10)
     assert (pred["q10"] <= pred["q50"]).all() and (pred["q50"] <= pred["q90"]).all()
 
 
@@ -82,3 +84,13 @@ def test_permutation_importance_names_every_input(features):
     imp = md.permutation_importance(features, fits, md.BASE_INPUTS + md.CATEGORICAL, n_repeats=1)
     assert set(imp["input"]) == set(md.BASE_INPUTS + md.CATEGORICAL)
     assert set(imp["group"]) == set(features["group"])
+
+
+def test_residual_interval_uses_only_the_errors_of_the_last_window(features):
+    train = features[features["split"] == "train"]
+    model = md.ResidualInterval(md.CountGBT(max_iter=20), window=10).fit(train)
+    recent = train[train["target_week"] > train["target_week"].max() - pd.Timedelta(weeks=10)]
+    err = recent["y_log"] - np.log1p(model.base.predict(recent)["forecast"])
+    assert model.by_series_.loc["1", 0.9] == pytest.approx(err[recent["series_id"] == "1"].quantile(0.9))
+    new = train.tail(4).assign(series_id="unseen")
+    assert model.predict(new)["q90"].notna().all()
