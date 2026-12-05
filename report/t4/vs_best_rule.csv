@@ -1,0 +1,31 @@
+group,diff,lo,hi,weeks,split,rule,reference
+hub,26.4269,10.0472,42.2554,52,validation,ridge,recent_mean
+campaign site,-0.5619,-1.0163,-0.1212,52,validation,ridge,zero
+country aggregate,0.2609,0.1165,0.4189,52,validation,ridge,zero
+hub,-1.1487,-17.2692,14.7596,47,test,ridge,recent_mean
+campaign site,-3.779,-4.8462,-2.624,47,test,ridge,zero
+country aggregate,0.0178,-0.0829,0.1213,47,test,ridge,zero
+hub,9.9444,-3.807,23.1379,52,validation,gbt,recent_mean
+campaign site,-1.4997,-2.2478,-0.8214,52,validation,gbt,zero
+country aggregate,0.3167,0.1749,0.4833,52,validation,gbt,zero
+hub,-14.6204,-28.0428,-1.541,47,test,gbt,recent_mean
+campaign site,-4.3241,-5.4799,-3.1682,47,test,gbt,zero
+country aggregate,0.0253,-0.0611,0.1112,47,test,gbt,zero
+hub,18.2177,4.3667,31.7276,52,validation,nn,recent_mean
+campaign site,-1.2882,-1.9343,-0.6927,52,validation,nn,zero
+country aggregate,0.319,0.2088,0.4413,52,validation,nn,zero
+hub,-9.3697,-23.0933,4.1744,47,test,nn,recent_mean
+campaign site,-4.274,-5.3903,-3.1645,47,test,nn,zero
+country aggregate,0.1256,0.0439,0.2103,47,test,nn,zero
+hub,2.7298,-7.526,12.7578,52,validation,two_part,recent_mean
+campaign site,-0.9208,-2.0614,0.1038,52,validation,two_part,zero
+country aggregate,0.7638,0.472,1.0829,52,validation,two_part,zero
+hub,-12.0451,-23.1327,-1.0919,47,test,two_part,recent_mean
+campaign site,-6.1394,-8.1097,-4.1288,47,test,two_part,zero
+country aggregate,0.1377,-0.064,0.3547,47,test,two_part,zero
+hub,-1.5921,-10.3544,6.7998,52,validation,gbt_count,recent_mean
+campaign site,-0.534,-1.9023,0.681,52,validation,gbt_count,zero
+country aggregate,1.388,1.0843,1.7407,52,validation,gbt_count,zero
+hub,-10.162,-20.4399,-0.8743,47,test,gbt_count,recent_mean
+campaign site,-5.4246,-7.5739,-3.2386,47,test,gbt_count,zero
+country aggregate,1.3041,0.9875,1.6447,47,test,gbt_count,zero

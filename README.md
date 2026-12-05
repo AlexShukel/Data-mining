@@ -21,7 +21,7 @@ make lab                     # JupyterLab
 data/raw/        CSV extracts from the ALCS database (gitignored)
 data/processed/  cleaned / feature-engineered parquet (gitignored)
 notebooks/       research flow 00 to 04 (see below)
-src/dm/          reusable code: panel, quality, baselines, features, eda, viz, t2, t3, train, predict
+src/dm/          reusable code: panel, quality, baselines, features, eda, models, viz, t2, t3, t4, train, predict
 scripts/         notebook runner and anonymity check, other helpers
 models/          trained artifacts (gitignored)
 report/          figures exported for the LaTeX report
@@ -34,7 +34,7 @@ report/          figures exported for the LaTeX report
 | 1 | Dataset selection | ☑ |
 | 2 | Data collection + baseline benchmark | ☑ |
 | 3 | EDA, transformations, feature extraction | ☑ |
-| 4 | Model creation, testing, explanation | ☐ |
+| 4 | Model creation, testing, explanation | ☑ |
 | 5 | Deployment: env, docs, report | ☐ |
 
 ## Reproduce
@@ -57,7 +57,9 @@ Open the notebooks in this order. Each one starts with what it shows and ends wi
 | 03 | `notebooks/03_eda.ipynb` distribution, level, autocorrelation, seasonality, holidays, outliers | `eda`, `features`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
 | 04 | `notebooks/04_features.ipynb` feature table, what is known at the origin, relevance, redundancy, inputs kept | `features`, `eda`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
 
-- `make notebooks` runs notebooks 02 to 04 in place (venv kernel) and then `scripts/check_notebooks.py`, which fails if an output shows a city name, a location id, a warning or a local path. Locations appear only as `Hub A`, `Site C`, ...
+| 05 | `notebooks/05_models.ipynb` walk-forward testing, chosen settings, scores in 2025 and 2026, inputs used, two-part model, forecast intervals | `models`, `t4` | `make t4` writes `report/t4/` | [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) |
+
+- `make notebooks` runs notebooks 02 to 05 in place (venv kernel) and then `scripts/check_notebooks.py`, which fails if an output shows a city name, a location id, a warning or a local path. Locations appear only as `Hub A`, `Site C`, ...
 - Notebooks 00 and 01 are not rerun by make; their saved outputs are from the development copy of 2026-10-13.
 
 Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).

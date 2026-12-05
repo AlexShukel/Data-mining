@@ -1,0 +1,64 @@
+input,group,mae_rise,mae
+veh_w0,campaign site,1.5181,10.6212
+veh_w0,country aggregate,0.1531,2.1982
+veh_w0,hub,31.5141,98.6079
+veh_w1,campaign site,0.0858,10.6212
+veh_w1,country aggregate,-0.0079,2.1982
+veh_w1,hub,2.8446,98.6079
+veh_w2,campaign site,-0.0076,10.6212
+veh_w2,country aggregate,-0.005,2.1982
+veh_w2,hub,0.2588,98.6079
+veh_w3,campaign site,-0.014,10.6212
+veh_w3,country aggregate,0.0048,2.1982
+veh_w3,hub,-1.2639,98.6079
+mean_4,campaign site,0.7081,10.6212
+mean_4,country aggregate,0.0122,2.1982
+mean_4,hub,11.2962,98.6079
+mean_13,campaign site,0.832,10.6212
+mean_13,country aggregate,-0.0557,2.1982
+mean_13,hub,19.8465,98.6079
+std_13,campaign site,-0.0336,10.6212
+std_13,country aggregate,0.0215,2.1982
+std_13,hub,1.9877,98.6079
+max_13,campaign site,0.2987,10.6212
+max_13,country aggregate,0.0503,2.1982
+max_13,hub,2.3977,98.6079
+zero_share_13,campaign site,0.0303,10.6212
+zero_share_13,country aggregate,0.0284,2.1982
+zero_share_13,hub,0.3124,98.6079
+weeks_since_pickup,campaign site,0.0247,10.6212
+weeks_since_pickup,country aggregate,-0.0021,2.1982
+weeks_since_pickup,hub,0.144,98.6079
+same_week_last_year,campaign site,0.0118,10.6212
+same_week_last_year,country aggregate,-0.0465,2.1982
+same_week_last_year,hub,2.0602,98.6079
+deliv_w0,campaign site,-0.004,10.6212
+deliv_w0,country aggregate,-0.0021,2.1982
+deliv_w0,hub,-0.066,98.6079
+deliv_mean_4,campaign site,0.0528,10.6212
+deliv_mean_4,country aggregate,-0.0126,2.1982
+deliv_mean_4,hub,1.5838,98.6079
+req_known,campaign site,0.1255,10.6212
+req_known,country aggregate,0.012,2.1982
+req_known,hub,1.3712,98.6079
+req_w0,campaign site,0.3851,10.6212
+req_w0,country aggregate,0.072,2.1982
+req_w0,hub,5.6396,98.6079
+woy_sin,campaign site,0.0935,10.6212
+woy_sin,country aggregate,-0.0047,2.1982
+woy_sin,hub,0.2522,98.6079
+woy_cos,campaign site,0.0239,10.6212
+woy_cos,country aggregate,0.0014,2.1982
+woy_cos,hub,0.2866,98.6079
+holiday_days,campaign site,-0.0242,10.6212
+holiday_days,country aggregate,0.0029,2.1982
+holiday_days,hub,0.3117,98.6079
+h,campaign site,0.0023,10.6212
+h,country aggregate,0.0,2.1982
+h,hub,0.0161,98.6079
+country,campaign site,0.7045,10.6212
+country,country aggregate,-0.0688,2.1982
+country,hub,13.3988,98.6079
+kind,campaign site,0.1002,10.6212
+kind,country aggregate,0.0138,2.1982
+kind,hub,-0.0223,98.6079

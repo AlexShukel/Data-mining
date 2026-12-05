@@ -1,0 +1,7 @@
+split,group,n,share_pickup_weeks,share_flagged,flagged_with_pickup,pickup_weeks_flagged,auc
+test,campaign site,2632,0.3906,0.3488,0.7789,0.6955,0.8524
+test,country aggregate,3384,0.1147,0.0801,0.583,0.4072,0.867
+test,hub,376,0.9574,0.9947,0.9572,0.9944,0.7316
+validation,campaign site,2912,0.2376,0.2119,0.6078,0.5419,0.8535
+validation,country aggregate,3744,0.1378,0.1207,0.4978,0.436,0.8536
+validation,hub,416,0.9519,0.9471,0.9492,0.9444,0.4694

@@ -1,4 +1,4 @@
-"""Check the saved outputs of the research-flow notebooks 02, 03 and 04.
+"""Check the saved outputs of the research-flow notebooks 02 to 05.
 
 Fails (exit code 1) when an output
 - contains a city name of a loading location (a location that appears in data/raw/pickups_day.csv),
@@ -14,7 +14,7 @@ Id rule: the ids are those of the locations selected by `dm.panel.select_locatio
 `dm.t2.build_inputs` (the same call as task 2); the number must not touch a letter, digit, or a
 decimal or thousands separator.
 
-    python scripts/check_notebooks.py [notebook.ipynb ...]      (default: the three notebooks)"""
+    python scripts/check_notebooks.py [notebook.ipynb ...]      (default: the four notebooks)"""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from dm import t2  # noqa: E402
 
-NOTEBOOKS = ["02_quality_split_baselines", "03_eda", "04_features"]
+NOTEBOOKS = ["02_quality_split_baselines", "03_eda", "04_features", "05_models"]
 MIN_CITY_LETTERS = 4  # shorter names are matched case-sensitively
 
 
