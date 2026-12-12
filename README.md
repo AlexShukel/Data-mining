@@ -1,70 +1,124 @@
-# Data Mining course project (VU MIF, 2026)
+# Forecasting weekly vehicle pickups (Data Mining course project, VU MIF, 2026)
 
-Solo project for the *Data Mining* course (Dr. Vytautas Paura). Follows CRISP-DM.
+Solo project for the *Data Mining* course (dr. Vytautas Paura). It forecasts how many vehicles are picked
+up at a loading location in a week, one to four weeks ahead, from aggregated counts of a car-transport
+system. The work follows CRISP-DM; each course task has a report and a notebook.
 
-- **Reports (one repo per task):** [T1](https://github.com/AlexShukel/Data-mining-T1-Dataset-selection) · [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) · [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) · [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) · [T5](https://github.com/AlexShukel/Data-mining-T5-Deployment)
-- **Dataset:** aggregated ALCS vehicle-transport data (weekly pickups per loading location), extracted with `sql/`
-- **Goal / metric:** _TBD_
+| Task | Report | Notebook |
+|---|---|---|
+| 1 Dataset selection | [T1](https://github.com/AlexShukel/Data-mining-T1-Dataset-selection) | `00_initial_reading`, `01_eda_panel` |
+| 2 Data collection, quality, split, baselines | [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) | `02_quality_split_baselines` |
+| 3 Exploratory analysis, feature table | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) | `03_eda`, `04_features` |
+| 4 Models and testing | [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) | `05_models` |
+| 5 Deployment and documentation | [T5](https://github.com/AlexShukel/Data-mining-T5-Deployment) | `06_deployment` |
+
+## Try it in two commands
+
+The company data is not in the repository. A made-up copy with the same files and columns is in
+`data/sample/` (random numbers, invented locations), so that everything can be run:
+
+```bash
+docker build -t dm .
+docker run --rm dm
+```
+
+This trains the forecaster on the sample data, forecasts nine weeks one by one, compares the stored
+forecasts with what "happened", and prints the newest forecast table. Without Docker: `make setup && make demo`
+(needs [uv](https://docs.astral.sh/uv/)). The numbers of the sample data mean nothing; the results of the
+project are in the reports and in the saved outputs of the notebooks.
+
+## Data
+
+Four CSV files in `data/raw/` (not in git), written by `sql/extract_08.py` from the company database:
+
+| File | One row is | Main columns |
+|---|---|---|
+| `pickups_day.csv` | loading location and day | `day`, `loc_id`, `vehicles`, `truck_trips` |
+| `deliveries_day.csv` | delivery location and day | `day`, `loc_id`, `vehicles` |
+| `orderbook_day.csv` | location, planned pickup day, day the request was entered | `pickup_day`, `submit_day`, `loc_id`, `requests`, `vehicles_requested` |
+| `locations.csv` | location | `loc_id`, `loc_country` |
+
+They hold counts only: no vehicles, customers, prices or addresses. See `sql/README.md` for the queries
+and the rules they follow.
 
 ## Setup
 
 ```bash
-uv sync                      # or: pip install -e .
-cp .env.example .env         # ALCS Oracle credentials (office VPN needed)
-make data                    # run the SQL extracts into data/raw/ (sql/extract_08.py)
-make lab                     # JupyterLab
+make setup          # uv sync --frozen --all-extras: Python 3.12 and the versions of uv.lock
+make test           # 100 tests, a few seconds
 ```
+
+The forecaster itself needs only the core packages (numpy, pandas, scikit-learn, holidays, matplotlib).
+The extra `research` adds PyTorch and Jupyter for the notebooks, `extract` adds the database driver.
+
+## Using the forecaster
+
+```bash
+make train          # dm-train:   data/raw -> models/forecaster.joblib          (about 2 seconds)
+make predict        # dm-predict: -> forecasts/forecast_<year>-W<week>.csv      (under 1 second)
+make check          # dm-check:   stored forecasts against the pickups since
+```
+
+In Docker, with the real files mounted:
+
+```bash
+docker run --rm -v $PWD/data/raw:/app/data/raw -v $PWD/models:/app/models \
+    -v $PWD/forecasts:/app/forecasts dm dm-train        # then dm-predict, dm-check
+```
+
+Weekly routine: take a new extract on Monday, run `dm-predict`, run `dm-check`. Run `dm-train` every four
+weeks (the forecast command warns when the model is older).
+
+### The forecast table
+
+One row per series and week ahead (`h` = 1 to 4). The origin is the last complete week of the pickups.
+
+| Column | Meaning |
+|---|---|
+| `origin_week`, `target_week` | Monday of the last known week and of the forecast week |
+| `series_id`, `label`, `group` | location id or country group; anonymous label (Hub A, Site C); hub, campaign site or country aggregate |
+| `forecast` | vehicles, from the boosted trees of task 4 |
+| `low`, `high` | the pickups should fall below `low` in one week out of ten and above `high` in one week out of ten |
+| `chance_of_pickup` | chance that the week has any pickup (first part of the two-part model) |
+| `mean_last_4_weeks` | the simple rule of task 2, as a reference and a fallback |
+
+### Checks
+
+- **Input files** (before training and forecasting): missing files or columns, empty files, negative
+  pickups or pickups dated in the future stop the run. An extract older than 10 days and locations that are new since
+  training give a warning.
+- **Model file**: stores the package versions; a file written with another scikit-learn version is refused.
+- **`dm-check`**: per group, the error of the model and of the four-week mean on the same weeks, and how
+  often the pickups fell inside the interval. It exits with code 1 when the model is worse than the
+  four-week mean at the hubs or the campaign sites over at least eight weeks. Then plan with
+  `mean_last_4_weeks` until the check is clean again.
+
+Known weak spot: the model forecasts too low in busy weeks (before Christmas), see the T4 and T5 reports.
+
+## Reproducing the reports
+
+```bash
+make data           # the four extracts (company network only)
+make t2 t3 t4 t5    # tables, figures and numbers.json of each report into report/<task>/
+make notebooks      # run notebooks 02 to 06 in place, then check their outputs
+```
+
+`make notebooks` ends with `scripts/check_notebooks.py`, which fails if a saved output shows a city name,
+a location id, a warning or a local path. Locations appear only as `Hub A`, `Site C`, ... The notebooks
+are committed with their outputs, so they can be read without the data. Notebooks 00 and 01 are not
+rerun; their outputs are from the development copy of 2026-10-13.
 
 ## Layout
 
 ```
-data/raw/        CSV extracts from the ALCS database (gitignored)
-data/processed/  cleaned / feature-engineered parquet (gitignored)
-notebooks/       research flow 00 to 04 (see below)
-src/dm/          reusable code: panel, quality, baselines, features, eda, models, viz, t2, t3, t4, train, predict
-scripts/         notebook runner and anonymity check, other helpers
-models/          trained artifacts (gitignored)
-report/          figures exported for the LaTeX report
-```
-
-## Course tasks
-
-| # | Task | Status |
-|---|------|--------|
-| 1 | Dataset selection | ☑ |
-| 2 | Data collection + baseline benchmark | ☑ |
-| 3 | EDA, transformations, feature extraction | ☑ |
-| 4 | Model creation, testing, explanation | ☑ |
-| 5 | Deployment: env, docs, report | ☐ |
-
-## Reproduce
-
-```bash
-make train      # trains all models, writes models/ and report/figures
-make predict    # predictions for data/raw/test.csv -> submission.csv
-docker build -t dm . && docker run --rm -v $PWD/data:/app/data dm make predict
-```
-
-## Research flow
-
-Open the notebooks in this order. Each one starts with what it shows and ends with what it means for the next step. The raw data is not in the repo (see `sql/README.md`), so the notebooks are committed with their outputs and can be read as they are.
-
-| Step | Notebook | Modules | Regenerates | Report |
-|---|---|---|---|---|
-| 00 | `notebooks/00_initial_reading.ipynb` first reading of the four extracts | `panel`, `viz` | notebook only | [T1](https://github.com/AlexShukel/Data-mining-T1-Dataset-selection) |
-| 01 | `notebooks/01_eda_panel.ipynb` first look at the weekly panel | `panel`, `viz` | notebook only | [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) |
-| 02 | `notebooks/02_quality_split_baselines.ipynb` quality audit, series, split, baselines | `quality`, `panel`, `baselines`, `t2` | `make t2` writes `report/t2/` | [T2](https://github.com/AlexShukel/Data-mining-T2-Data-collection) |
-| 03 | `notebooks/03_eda.ipynb` distribution, level, autocorrelation, seasonality, holidays, outliers | `eda`, `features`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
-| 04 | `notebooks/04_features.ipynb` feature table, what is known at the origin, relevance, redundancy, inputs kept | `features`, `eda`, `t3` | `make t3` writes `report/t3/` | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) |
-
-| 05 | `notebooks/05_models.ipynb` walk-forward testing, chosen settings, scores in 2025 and 2026, inputs used, two-part model, forecast intervals | `models`, `t4` | `make t4` writes `report/t4/` | [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) |
-
-- `make notebooks` runs notebooks 02 to 05 in place (venv kernel) and then `scripts/check_notebooks.py`, which fails if an output shows a city name, a location id, a warning or a local path. Locations appear only as `Hub A`, `Site C`, ...
-- Notebooks 00 and 01 are not rerun by make; their saved outputs are from the development copy of 2026-10-13.
-
-Plot conventions live in `src/dm/viz.py` (fixed categorical palette, blue = continuous hub, orange = campaign site).
-
-```
-python3 -m venv .venv && .venv/bin/pip install pandas pyarrow matplotlib nbclient ipykernel jupyterlab
-.venv/bin/jupyter lab
+data/sample/     made-up extracts for the demo (scripts/make_sample_data.py)
+data/raw/        the real extracts (not in git)
+notebooks/       research flow 00 to 06, with outputs
+src/dm/          panel, quality, baselines (task 2); eda, features (task 3); models (task 4);
+                 deploy, train, predict, check (task 5); t2..t5 write the report tables; viz
+tests/           pytest
+scripts/         sample data, demo, notebook runner and output check
+sql/             extract queries
+report/          tables and figures of the reports (aggregates only)
+Dockerfile, uv.lock, pyproject.toml   the fixed environment
 ```

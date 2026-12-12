@@ -1,0 +1,7 @@
+split,group,n,n_dropped,mae,wape,mae_trucks,bias
+test,campaign site,2632,0,33.3507,0.8852,4.1691,-28.7770
+test,country aggregate,3384,0,1.5395,1.0167,0.1773,-0.8715
+test,hub,376,0,66.7200,0.6128,8.3830,-45.2120
+validation,campaign site,2912,0,10.6212,0.8763,1.3231,-8.4483
+validation,country aggregate,3744,0,2.1982,1.1684,0.2519,-0.8314
+validation,hub,416,0,98.6079,0.7153,12.3990,-84.3292

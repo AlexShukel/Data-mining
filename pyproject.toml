@@ -8,22 +8,22 @@ dependencies = [
     "pandas",
     "pyarrow",
     "scikit-learn",
-    "torch",
+    "joblib",
     "matplotlib",
-    "seaborn",
-    "shap",
-    "oracledb",
     "holidays",
-    "python-dotenv",
-    "jupyterlab",
 ]
 
 [project.optional-dependencies]
+# notebooks and the neural network of task 4
+research = ["torch", "jupyterlab", "nbclient", "ipykernel", "seaborn", "shap"]
+# reading the extracts from the company database (office VPN)
+extract = ["oracledb", "python-dotenv"]
 dev = ["pytest", "ruff"]
 
 [project.scripts]
 dm-train = "dm.train:main"
 dm-predict = "dm.predict:main"
+dm-check = "dm.check:main"
 
 [build-system]
 requires = ["hatchling"]

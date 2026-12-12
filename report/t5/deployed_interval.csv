@@ -1,0 +1,7 @@
+split,group,inside,below,above,width,pinball,n
+test,campaign site,0.7553,0.0669,0.1778,46.3746,12.4332,2632
+test,country aggregate,0.9347,0.0213,0.0440,5.0455,0.6327,3384
+test,hub,0.6835,0.1144,0.2021,174.2527,22.7502,376
+validation,campaign site,0.8740,0.0323,0.0938,21.2565,4.0528,2912
+validation,country aggregate,0.9482,0.0120,0.0398,6.6060,0.8268,3744
+validation,hub,0.6442,0.0601,0.2957,190.3413,34.0390,416

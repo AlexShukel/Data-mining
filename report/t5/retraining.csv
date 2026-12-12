@@ -1,0 +1,31 @@
+retrained,split,group,n,mae,bias
+every week,test,campaign site,2632,33.0421,-28.1891
+every week,test,country aggregate,3384,1.5368,-0.8640
+every week,test,hub,376,66.4546,-43.0862
+every week,validation,campaign site,2912,10.6140,-8.3147
+every week,validation,country aggregate,3744,2.1764,-0.8417
+every week,validation,hub,416,96.0797,-80.7067
+every 4 weeks,test,campaign site,2632,33.3507,-28.7770
+every 4 weeks,test,country aggregate,3384,1.5395,-0.8715
+every 4 weeks,test,hub,376,66.7200,-45.2120
+every 4 weeks,validation,campaign site,2912,10.6212,-8.4483
+every 4 weeks,validation,country aggregate,3744,2.1982,-0.8314
+every 4 weeks,validation,hub,416,98.6079,-84.3292
+every 13 weeks,test,campaign site,2632,33.7660,-29.3165
+every 13 weeks,test,country aggregate,3384,1.5669,-0.8608
+every 13 weeks,test,hub,376,71.4071,-45.4873
+every 13 weeks,validation,campaign site,2912,10.6767,-8.5477
+every 13 weeks,validation,country aggregate,3744,2.2351,-0.7567
+every 13 weeks,validation,hub,416,101.9419,-90.9891
+every 26 weeks,test,campaign site,2632,33.8400,-29.0518
+every 26 weeks,test,country aggregate,3384,1.5890,-0.8820
+every 26 weeks,test,hub,376,73.0956,-45.8621
+every 26 weeks,validation,campaign site,2912,11.6885,-9.5083
+every 26 weeks,validation,country aggregate,3744,2.2667,-0.7190
+every 26 weeks,validation,hub,416,114.3993,-107.3497
+"once, before the year",validation,campaign site,2912,11.8041,-10.0597
+"once, before the year",validation,country aggregate,3744,2.3141,-0.6484
+"once, before the year",validation,hub,416,116.9584,-113.5898
+"once, before the year",test,campaign site,2632,33.6472,-28.8063
+"once, before the year",test,country aggregate,3384,1.5647,-0.8149
+"once, before the year",test,hub,376,70.0972,-41.2520

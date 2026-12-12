@@ -1,0 +1,11 @@
+.git
+.venv
+data/raw
+data/raw-*
+data/processed
+models
+notebooks
+report
+sql
+__pycache__
+.env
