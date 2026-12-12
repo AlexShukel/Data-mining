@@ -101,7 +101,7 @@ def newest_forecast(raw_dir) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
 def fig_forecast(table: pd.DataFrame, recent: pd.DataFrame, labels, path: Path | None = None):
     """What the user sees: the last weeks of a series, then the forecast of four weeks with its interval."""
     viz.use_style()
-    fig, axes = plt.subplots(1, len(labels), figsize=(4.0 * len(labels), 2.9), squeeze=False)
+    fig, axes = plt.subplots(1, len(labels), figsize=(3.3 * len(labels), 2.7), squeeze=False)
     for ax, label in zip(axes[0], labels):
         past = recent[recent["label"] == label].sort_values("week_start")
         f = table[table["label"] == label].sort_values("h")
