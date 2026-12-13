@@ -12,20 +12,31 @@ system. The work follows CRISP-DM; each course task has a report and a notebook.
 | 4 Models and testing | [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) | `05_models` |
 | 5 Deployment and documentation | [T5](https://github.com/AlexShukel/Data-mining-T5-Deployment) | `06_deployment` |
 
-## Try it in two commands
+## Run the demo
 
 The company data is not in the repository. A made-up copy with the same files and columns is in
-`data/sample/` (random numbers, invented locations), so that everything can be run:
+`data/sample/` (random numbers, invented locations), so that everything can be run. The entry point is
+`demo.py`. With plain Python (3.11 or newer):
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python demo.py
+```
+
+Or in the fixed Docker environment:
 
 ```bash
 docker build -t dm .
 docker run --rm dm
 ```
 
-This trains the forecaster on the sample data, forecasts nine weeks one by one, compares the stored
-forecasts with what "happened", and prints the newest forecast table. Without Docker: `make setup && make demo`
-(needs [uv](https://docs.astral.sh/uv/)). The numbers of the sample data mean nothing; the results of the
-project are in the reports and in the saved outputs of the notebooks.
+Or with [uv](https://docs.astral.sh/uv/): `make setup && make demo`.
+
+The demo trains the forecaster on the sample data, forecasts nine weeks one by one, compares the stored
+forecasts with what "happened", and prints the newest forecast table. It takes a few seconds and writes
+the model file and the forecast files to `demo-output/`. The numbers of the sample data mean nothing; the
+results of the project are in the reports and in the saved outputs of the notebooks.
 
 ## Data
 
@@ -111,14 +122,15 @@ rerun; their outputs are from the development copy of 2026-10-13.
 ## Layout
 
 ```
+demo.py          entry point: the whole loop on the sample data
 data/sample/     made-up extracts for the demo (scripts/make_sample_data.py)
 data/raw/        the real extracts (not in git)
 notebooks/       research flow 00 to 06, with outputs
 src/dm/          panel, quality, baselines (task 2); eda, features (task 3); models (task 4);
                  deploy, train, predict, check (task 5); t2..t5 write the report tables; viz
 tests/           pytest
-scripts/         sample data, demo, notebook runner and output check
+scripts/         sample data, notebook runner and output check
 sql/             extract queries
 report/          tables and figures of the reports (aggregates only)
-Dockerfile, uv.lock, pyproject.toml   the fixed environment
+Dockerfile, uv.lock, pyproject.toml, requirements.txt   the fixed environment
 ```

@@ -20,7 +20,7 @@ sample:          ## rewrite the made-up sample data in data/sample
 	$(PY) scripts/make_sample_data.py
 
 demo:            ## the whole loop on the sample data, without Docker
-	PATH="$(CURDIR)/.venv/bin:$$PATH" sh scripts/demo.sh
+	.venv/bin/python demo.py
 
 docker:          ## the same demo in the fixed Docker environment
 	docker build -t dm . && docker run --rm dm

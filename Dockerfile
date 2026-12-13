@@ -11,5 +11,5 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable && rm -rf /root/.cache
 ENV PATH="/app/.venv/bin:$PATH" MPLCONFIGDIR=/tmp/mpl
 COPY data/sample ./data/sample
-COPY scripts/demo.sh ./scripts/demo.sh
-CMD ["sh", "scripts/demo.sh"]
+COPY demo.py ./
+CMD ["python", "demo.py", "--out", "/tmp/dm-demo"]
