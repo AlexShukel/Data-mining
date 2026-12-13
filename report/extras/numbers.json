@@ -1,0 +1,12 @@
+{
+  "pca_inputs": 19,
+  "pca_share_pc1": 0.4759395796635491,
+  "pca_share_pc2": 0.07817744674634793,
+  "pca_components_for_90": 10,
+  "pca_components_for_95": 12,
+  "cluster_rand": -0.002239820814334853,
+  "cluster_best_k": 2,
+  "loss_best_epoch_2025": 2,
+  "loss_valid_at_20": 1.412846425494817,
+  "loss_valid_best": 1.1189389961966922
+}

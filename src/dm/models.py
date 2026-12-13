@@ -216,43 +216,30 @@ class NNModel(_ScaledInputs):
         self.weight_decay, self.lr, self.epochs = weight_decay, lr, epochs
         self.batch_size, self.n_seeds = batch_size, n_seeds
 
-    def _net(self, n_in: int):
-        from torch import nn
-        layers, prev = [], n_in
-        for width in self.hidden:
-            layers += [nn.Linear(prev, width), nn.ReLU(), nn.Dropout(self.dropout)]
-            prev = width
-        return nn.Sequential(*layers, nn.Linear(prev, 1))
-
-    def fit(self, train: pd.DataFrame) -> "NNModel":
+    def fit(self, train: pd.DataFrame, valid: pd.DataFrame | None = None) -> "NNModel":
+        """`valid` is optional and only watched: `history_` then also holds its loss after every epoch."""
         import torch
+
+        from dm import nn
         torch.set_num_threads(1)
-        X = torch.tensor(self._fit_inputs(train), dtype=torch.float32)
-        y = torch.tensor(train["y_log"].to_numpy() - _offset(train, self.offset), dtype=torch.float32)
-        self.nets_ = []
+        data = nn.FeatureRows(self._fit_inputs(train), self._target(train))
+        watched = nn.FeatureRows(self._inputs(valid), self._target(valid)) if valid is not None else None
+        self.nets_, self.history_ = [], []
         for seed in range(self.n_seeds):
-            torch.manual_seed(seed)
-            gen = torch.Generator().manual_seed(seed)
-            net = self._net(X.shape[1])
-            opt = torch.optim.Adam(net.parameters(), lr=self.lr, weight_decay=self.weight_decay)
-            loss_fn = torch.nn.L1Loss() if self.loss == "absolute_error" else torch.nn.MSELoss()
-            net.train()
-            for _ in range(self.epochs):
-                order = torch.randperm(len(X), generator=gen)
-                for i in range(0, len(X), self.batch_size):
-                    idx = order[i:i + self.batch_size]
-                    opt.zero_grad()
-                    loss_fn(net(X[idx]).squeeze(1), y[idx]).backward()
-                    opt.step()
-            net.eval()
+            net, history = nn.train_network(
+                data, watched, hidden=self.hidden, dropout=self.dropout, lr=self.lr,
+                weight_decay=self.weight_decay, epochs=self.epochs, batch_size=self.batch_size,
+                loss=self.loss, seed=seed)
             self.nets_.append(net)
+            self.history_ += [{"seed": seed, **entry} for entry in history]
         return self
 
+    def _target(self, df: pd.DataFrame) -> np.ndarray:
+        return df["y_log"].to_numpy() - _offset(df, self.offset)
+
     def predict(self, df: pd.DataFrame) -> pd.DataFrame:
-        import torch
-        X = torch.tensor(self._inputs(df), dtype=torch.float32)
-        with torch.no_grad():
-            log_pred = torch.stack([net(X).squeeze(1) for net in self.nets_]).mean(dim=0).numpy()
+        from dm import nn
+        log_pred = nn.predict(self.nets_, self._inputs(df)).numpy()
         return pd.DataFrame({"forecast": _to_vehicles(log_pred + _offset(df, self.offset))},
                             index=df.index)
 

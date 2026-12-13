@@ -1,4 +1,4 @@
-.PHONY: setup data lab train predict check sample demo docker test lint t2 t3 t4 t5 notebooks
+.PHONY: setup data lab train predict check sample demo docker test lint t2 t3 t4 t5 extras notebooks
 PY = PYTHONPATH=src .venv/bin/python
 
 setup:           ## environment with the exact versions of uv.lock (all extras: notebooks, network, extract)
@@ -31,10 +31,10 @@ test:
 lint:
 	.venv/bin/ruff check src
 
-t2 t3 t4 t5:     ## recompute the tables and figures of a report into report/<task>/
+t2 t3 t4 t5 extras:  ## recompute the tables and figures of a report into report/<task>/
 	$(PY) -m dm.$@
 
-notebooks:       ## run notebooks 02 to 06 in place and check that they show no location names
+notebooks:       ## run notebooks 02 to 07 in place and check that they show no location names
 	$(PY) scripts/run_notebooks.py
 	.venv/bin/python scripts/check_notebooks.py
 

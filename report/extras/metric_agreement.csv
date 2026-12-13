@@ -1,0 +1,7 @@
+split,group,best_by_mae,best_by_rmse,rank_correlation
+test,campaign site,two-part trees,trees on counts,0.9667
+test,country aggregate,always zero,linear (ridge),0.8167
+test,hub,boosted trees,trees on counts,0.9500
+validation,campaign site,boosted trees,trees on counts,0.6500
+validation,country aggregate,always zero,linear (ridge),0.8167
+validation,hub,trees on counts,trees on counts,1.0000

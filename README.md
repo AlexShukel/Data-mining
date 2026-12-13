@@ -11,6 +11,7 @@ system. The work follows CRISP-DM; each course task has a report and a notebook.
 | 3 Exploratory analysis, feature table | [T3](https://github.com/AlexShukel/Data-mining-T3-Data-processing) | `03_eda`, `04_features` |
 | 4 Models and testing | [T4](https://github.com/AlexShukel/Data-mining-T4-Modeling) | `05_models` |
 | 5 Deployment and documentation | [T5](https://github.com/AlexShukel/Data-mining-T5-Deployment) | `06_deployment` |
+| Additions after the reports | none | `07_review_additions` |
 
 ## Run the demo
 
@@ -59,7 +60,7 @@ and the rules they follow.
 
 ```bash
 make setup          # uv sync --frozen --all-extras: Python 3.12 and the versions of uv.lock
-make test           # 100 tests, a few seconds
+make test           # 103 tests, a few seconds
 ```
 
 The forecaster itself needs only the core packages (numpy, pandas, scikit-learn, holidays, matplotlib).
@@ -114,7 +115,8 @@ Known weak spot: the model forecasts too low in busy weeks (before Christmas), s
 ```bash
 make data           # the four extracts (company network only)
 make t2 t3 t4 t5    # tables, figures and numbers.json of each report into report/<task>/
-make notebooks      # run notebooks 02 to 06 in place, then check their outputs
+make extras         # the additions after the reports into report/extras/
+make notebooks      # run notebooks 02 to 07 in place, then check their outputs
 ```
 
 `make notebooks` ends with `scripts/check_notebooks.py`, which fails if a saved output shows a city name,
@@ -128,9 +130,10 @@ rerun; their outputs are from the development copy of 2026-10-13.
 demo.py          entry point: the whole loop on the sample data
 data/sample/     made-up extracts for the demo (scripts/make_sample_data.py)
 data/raw/        the real extracts (not in git)
-notebooks/       research flow 00 to 06, with outputs
+notebooks/       research flow 00 to 07, with outputs
 src/dm/          panel, quality, baselines (task 2); eda, features (task 3); models (task 4);
-                 deploy, train, predict, check (task 5); t2..t5 write the report tables; viz
+                 deploy, train, predict, check (task 5); t2..t5 write the report tables; viz;
+                 nn (PyTorch dataset, network, training loop); extras (PCA, clustering, RMSE, loss curve)
 tests/           pytest
 scripts/         sample data, notebook runner and output check
 sql/             extract queries

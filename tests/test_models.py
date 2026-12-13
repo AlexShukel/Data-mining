@@ -94,3 +94,25 @@ def test_residual_interval_uses_only_the_errors_of_the_last_window(features):
     assert model.by_series_.loc["1", 0.9] == pytest.approx(err[recent["series_id"] == "1"].quantile(0.9))
     new = train.tail(4).assign(series_id="unseen")
     assert model.predict(new)["q90"].notna().all()
+
+
+def test_nn_uses_dataset_and_loader_and_records_loss():
+    import torch
+    from torch.utils.data import DataLoader, Dataset
+
+    from dm import nn
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 4)).astype("float32")
+    y = X.sum(axis=1)
+    data = nn.FeatureRows(X, y)
+    assert isinstance(data, Dataset) and len(data) == 300 and data[0][0].shape == (4,)
+    batches = nn.loader(data, 64, shuffle_with=torch.Generator().manual_seed(0))
+    assert isinstance(batches, DataLoader)
+    assert sorted(len(yb) for _, yb in batches) == [44, 64, 64, 64, 64]  # every row once per epoch
+    net, history = nn.train_network(data, nn.FeatureRows(X[:50], y[:50]), epochs=30, dropout=0.0)
+    assert [h["epoch"] for h in history] == list(range(1, 31))
+    assert history[-1]["train_loss"] < history[0]["train_loss"] / 5  # the loop learns
+    assert history[-1]["valid_loss"] < history[0]["valid_loss"]
+    assert not net.training
+    again, _ = nn.train_network(data, epochs=30, dropout=0.0)
+    assert np.allclose(nn.predict([net], X).numpy(), nn.predict([again], X).numpy())  # same seed, same net

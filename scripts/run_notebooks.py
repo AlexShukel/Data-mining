@@ -1,4 +1,4 @@
-"""Execute notebooks 02 to 06 in place, from a clean kernel `python3`, working directory notebooks/.
+"""Execute notebooks 02 to 07 in place, from a clean kernel `python3`, working directory notebooks/.
 
     python scripts/run_notebooks.py            (run with the venv python)"""
 from __future__ import annotations
@@ -10,7 +10,8 @@ import nbformat
 from nbclient import NotebookClient
 
 ROOT = Path(__file__).resolve().parent.parent
-NOTEBOOKS = ["02_quality_split_baselines", "03_eda", "04_features", "05_models", "06_deployment"]
+NOTEBOOKS = ["02_quality_split_baselines", "03_eda", "04_features", "05_models", "06_deployment",
+             "07_review_additions"]
 META = {"kernelspec": {"display_name": "python3", "language": "python", "name": "python3"},
         "language_info": {"name": "python"}}
 
