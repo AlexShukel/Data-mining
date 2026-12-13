@@ -19,10 +19,13 @@ The company data is not in the repository. A made-up copy with the same files an
 `demo.py`. With plain Python (3.11 or newer):
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python demo.py
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python demo.py
 ```
+
+These three lines work in any shell (bash, zsh, fish) because the environment is not activated. On
+Windows use `.venv\Scripts\pip` and `.venv\Scripts\python`.
 
 Or in the fixed Docker environment:
 
